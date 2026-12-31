@@ -1,7 +1,7 @@
 /* ==========================================================================
    RPG OS 98 — Painel do Mestre (mestre.html)
-   Recebe eventos ao vivo dos jogadores via PeerJS (WebRTC P2P) e
-   BroadcastChannel (mesmo navegador).
+   Monitoramento ao vivo + Banco de Pessoas / NPCs (SIVORC / IML)
+   sincronizado via PeerJS (WebRTC P2P) e BroadcastChannel (mesmo navegador).
    ========================================================================== */
 
 (function () {
@@ -9,6 +9,7 @@
 
   const CHANNEL_NAME = 'rpg-retro-pc-telemetry-v1';
   const PEER_PREFIX = 'rpg-retro-pc-gm-';
+  const CITIZENS_STORAGE_KEY = 'rpg_gm_citizens_v1';
 
   let peer = null;
   let bc = null;
@@ -19,6 +20,9 @@
   const connections = new Map(); // playerId -> DataConnection
   const players = new Map();     // playerId -> state
   const events = [];             // array of event objects (newest first)
+
+  let gmCitizens = [];
+  let editingCitizenId = null;
 
   function esc(str) {
     return String(str ?? '')
@@ -40,6 +44,14 @@
       out += chars[Math.floor(Math.random() * chars.length)];
     }
     return out;
+  }
+
+  function formatCpf(raw) {
+    const d = String(raw || '').replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + '.' + d.slice(3);
+    if (d.length <= 9) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6);
+    return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
   }
 
   function formatTime(ts) {
@@ -69,6 +81,26 @@
     return `${getBasePlayerUrl()}?sala=${encodeURIComponent(code)}`;
   }
 
+  function loadCitizens() {
+    try {
+      const saved = localStorage.getItem(CITIZENS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          gmCitizens = parsed;
+          return;
+        }
+      }
+    } catch (_) {}
+    gmCitizens = [];
+  }
+
+  function saveCitizensLocal() {
+    try {
+      localStorage.setItem(CITIZENS_STORAGE_KEY, JSON.stringify(gmCitizens));
+    } catch (_) {}
+  }
+
   function init() {
     const brandIcon = document.getElementById('gm-brand-icon');
     const connBadge = document.getElementById('gm-conn-badge');
@@ -90,12 +122,54 @@
     const statTotalPlayers = document.getElementById('gm-stat-total-players');
     const statEvents = document.getElementById('gm-stat-events');
     const statExcel = document.getElementById('gm-stat-excel');
+    const statCitizens = document.getElementById('gm-stat-citizens');
     const statusText = document.getElementById('gm-status-text');
     const p2pStatus = document.getElementById('gm-p2p-status');
+
+    // Abas
+    const tabMonitorBtn = document.getElementById('gm-tab-monitor-btn');
+    const tabCitizensBtn = document.getElementById('gm-tab-citizens-btn');
+    const citizensCountSpan = document.getElementById('gm-citizens-count');
+    const viewMonitor = document.getElementById('gm-view-monitor');
+    const viewCitizens = document.getElementById('gm-view-citizens');
+
+    // Elementos da aba Cadastrar Pessoas / NPCs
+    const citListEl = document.getElementById('gm-cit-list');
+    const citSearchInput = document.getElementById('gm-cit-search');
+    const citNewBtn = document.getElementById('gm-cit-new-btn');
+    const citSyncBtn = document.getElementById('gm-cit-sync-btn');
+    const citExportBtn = document.getElementById('gm-cit-export-btn');
+    const citImportBtn = document.getElementById('gm-cit-import-btn');
+    const citImportFile = document.getElementById('gm-cit-import-file');
+    const citForm = document.getElementById('gm-cit-form');
+    const citFormTitle = document.getElementById('gm-cit-form-title');
+    const citResetBtn = document.getElementById('gm-cit-reset-btn');
+    const citDeleteBtn = document.getElementById('gm-cit-delete-btn');
+    const citCpfInput = document.getElementById('cit-cpf');
+
+    const FORM_FIELDS = [
+      'nome', 'cpf', 'rg', 'nascimento', 'estadoCivil', 'profissao', 'telefone', 'endereco',
+      'filiacao', 'conjuge', 'familiares', 'patrimonio',
+      'statusVida', 'dataObito', 'causaObito', 'cemiterio', 'jazigo',
+      'ocorrencias', 'observacoes'
+    ];
 
     if (window.RetroOS && window.RetroOS.Icons) {
       brandIcon.innerHTML = window.RetroOS.Icons.computer;
     }
+
+    function switchTab(tabName) {
+      const isMonitor = tabName === 'monitor';
+      viewMonitor.classList.toggle('hidden', !isMonitor);
+      viewCitizens.classList.toggle('hidden', isMonitor);
+      tabMonitorBtn.classList.toggle('active', isMonitor);
+      tabCitizensBtn.classList.toggle('active', !isMonitor);
+      tabMonitorBtn.setAttribute('aria-selected', String(isMonitor));
+      tabCitizensBtn.setAttribute('aria-selected', String(!isMonitor));
+    }
+
+    tabMonitorBtn.addEventListener('click', function () { switchTab('monitor'); });
+    tabCitizensBtn.addEventListener('click', function () { switchTab('citizens'); });
 
     function setBadge(mode, text) {
       connBadge.className = 'gm-conn-badge gm-badge-' + mode;
@@ -120,6 +194,26 @@
       if (conn && conn.open) {
         try { conn.send(msg); } catch (_) {}
       }
+    }
+
+    function broadcastCitizensSync(singleConn) {
+      const msg = {
+        kind: 'gm_command',
+        cmd: 'sync_citizens',
+        citizens: gmCitizens
+      };
+      if (singleConn && singleConn.open) {
+        try { singleConn.send(msg); } catch (_) {}
+        return;
+      }
+      if (bc) {
+        try { bc.postMessage(msg); } catch (_) {}
+      }
+      connections.forEach(function (conn) {
+        if (conn && conn.open) {
+          try { conn.send(msg); } catch (_) {}
+        }
+      });
     }
 
     function openSendAlertModal(player) {
@@ -179,6 +273,8 @@
       statTotalPlayers.textContent = String(players.size);
       statEvents.textContent = String(events.length);
       statExcel.textContent = String(excelEditCount);
+      statCitizens.textContent = String(gmCitizens.length);
+      citizensCountSpan.textContent = String(gmCitizens.length);
 
       if (peer && !peer.destroyed && peer.open) {
         if (online > 0) setBadge('online', `Online • ${online} jogador(es)`);
@@ -292,12 +388,182 @@
       eventsList.innerHTML = html;
     }
 
+    /* ======================================================================
+       Gerenciador de Fichas de Pessoas / NPCs (SIVORC / IML)
+       ====================================================================== */
+
+    function clearCitizenForm() {
+      editingCitizenId = null;
+      document.getElementById('cit-id').value = '';
+      FORM_FIELDS.forEach(function (f) {
+        const el = document.getElementById('cit-' + f);
+        if (el) el.value = f === 'statusVida' ? 'Vivo' : '';
+      });
+      citFormTitle.textContent = 'Nova Ficha — Sistema SIVORC / IML';
+      citDeleteBtn.classList.add('hidden');
+      renderCitizensList();
+    }
+
+    function loadCitizenIntoForm(person) {
+      editingCitizenId = person.id;
+      document.getElementById('cit-id').value = person.id;
+      FORM_FIELDS.forEach(function (f) {
+        const el = document.getElementById('cit-' + f);
+        if (el) el.value = person[f] || (f === 'statusVida' ? 'Vivo' : '');
+      });
+      citFormTitle.textContent = `Editando Ficha: ${person.nome}`;
+      citDeleteBtn.classList.remove('hidden');
+      renderCitizensList();
+    }
+
+    function renderCitizensList() {
+      const q = (citSearchInput.value || '').trim().toLowerCase();
+      const filtered = gmCitizens.filter(function (c) {
+        if (!q) return true;
+        return `${c.nome} ${c.cpf} ${c.cemiterio} ${c.statusVida}`.toLowerCase().includes(q);
+      });
+
+      citListEl.innerHTML = '';
+      if (filtered.length === 0) {
+        citListEl.innerHTML = `
+          <div class="gm-empty">
+            ${gmCitizens.length === 0
+              ? 'Nenhuma ficha cadastrada.<br/><br/>Preencha o formulário ao lado e clique em <strong>Salvar Ficha e Sincronizar</strong>.'
+              : 'Nenhuma ficha corresponde ao filtro.'}
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(function (c) {
+        const card = document.createElement('div');
+        card.className = 'gm-player-card' + (editingCitizenId === c.id ? ' selected' : '');
+        const tagClass = c.statusVida === 'Falecido' ? 'gm-tag-lock' : (c.statusVida === 'Vivo' ? 'gm-tag-open' : '');
+        card.innerHTML = `
+          <div class="gm-player-top">
+            <span class="gm-player-name" style="font-weight:bold;">${esc(c.nome)}</span>
+            <span class="gm-tag ${tagClass}">${esc((c.statusVida || 'Vivo').toUpperCase())}</span>
+          </div>
+          <div class="gm-player-detail">
+            <div>CPF: ${esc(c.cpf || '—')}</div>
+            ${c.cemiterio ? `<div><strong>Local:</strong> ${esc(c.cemiterio)}${c.jazigo ? ' • ' + esc(c.jazigo) : ''}</div>` : ''}
+          </div>
+        `;
+        card.addEventListener('click', function () {
+          loadCitizenIntoForm(c);
+        });
+        citListEl.appendChild(card);
+      });
+    }
+
+    citCpfInput.addEventListener('input', function () {
+      citCpfInput.value = formatCpf(citCpfInput.value);
+    });
+
+    citSearchInput.addEventListener('input', renderCitizensList);
+    citNewBtn.addEventListener('click', function () {
+      clearCitizenForm();
+      document.getElementById('cit-nome').focus();
+    });
+    citResetBtn.addEventListener('click', clearCitizenForm);
+
+    citForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nome = document.getElementById('cit-nome').value.trim();
+      if (!nome) return;
+
+      const record = {
+        id: editingCitizenId || ('cit-' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3)),
+        updatedAt: Date.now()
+      };
+      FORM_FIELDS.forEach(function (f) {
+        const el = document.getElementById('cit-' + f);
+        let val = el ? el.value.trim() : '';
+        if (f === 'cpf' && val) val = formatCpf(val);
+        record[f] = val;
+      });
+
+      const idx = gmCitizens.findIndex(function (c) { return c.id === record.id; });
+      if (idx >= 0) gmCitizens[idx] = record;
+      else gmCitizens.unshift(record);
+
+      saveCitizensLocal();
+      broadcastCitizensSync();
+      loadCitizenIntoForm(record);
+      renderStats();
+      statusText.textContent = `Ficha de "${record.nome}" salva e sincronizada com os jogadores!`;
+    });
+
+    citDeleteBtn.addEventListener('click', function () {
+      if (!editingCitizenId) return;
+      const target = gmCitizens.find(function (c) { return c.id === editingCitizenId; });
+      if (!target) return;
+      if (!window.confirm(`Deseja excluir a ficha de "${target.nome}"?`)) return;
+      gmCitizens = gmCitizens.filter(function (c) { return c.id !== editingCitizenId; });
+      saveCitizensLocal();
+      broadcastCitizensSync();
+      clearCitizenForm();
+      renderStats();
+      statusText.textContent = `Ficha de "${target.nome}" excluída e sincronizada.`;
+    });
+
+    citSyncBtn.addEventListener('click', function () {
+      broadcastCitizensSync();
+      statusText.textContent = `${gmCitizens.length} ficha(s) sincronizada(s) com os jogadores conectados.`;
+    });
+
+    citExportBtn.addEventListener('click', function () {
+      const blob = new Blob([JSON.stringify(gmCitizens, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fichas_sivorc_${roomCode || 'campanha'}.json`;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      statusText.textContent = `Backup com ${gmCitizens.length} ficha(s) exportado.`;
+    });
+
+    citImportBtn.addEventListener('click', function () {
+      citImportFile.value = '';
+      citImportFile.click();
+    });
+
+    citImportFile.addEventListener('change', function () {
+      const file = citImportFile.files && citImportFile.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(String(reader.result || '[]'));
+          if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+          gmCitizens = parsed.filter(function (x) { return x && typeof x === 'object' && x.nome; });
+          saveCitizensLocal();
+          broadcastCitizensSync();
+          clearCitizenForm();
+          renderStats();
+          statusText.textContent = `${gmCitizens.length} ficha(s) importada(s) e sincronizada(s) com sucesso!`;
+        } catch (_) {
+          window.alert('Arquivo JSON inválido. Selecione um backup exportado pelo Painel do Mestre.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /* ======================================================================
+       Recebimento de Telemetria dos Jogadores
+       ====================================================================== */
+
     function handlePlayerPayload(data, conn) {
       if (!data || data.kind !== 'player_event') return;
 
       const pid = data.playerId || 'anon';
       if (conn) {
         connections.set(pid, conn);
+      }
+
+      if (data.type === 'presence' || data.type === 'request_citizens') {
+        if (conn) broadcastCitizensSync(conn);
+        else broadcastCitizensSync();
       }
 
       const prev = players.get(pid) || {};
@@ -313,7 +579,7 @@
         left: data.type === 'leave'
       });
 
-      if (data.type !== 'heartbeat' && data.detail) {
+      if (data.type !== 'heartbeat' && data.type !== 'request_citizens' && data.detail) {
         events.unshift({
           id: data.id || String(Date.now() + Math.random()),
           playerId: pid,
@@ -382,6 +648,9 @@
       });
 
       peer.on('connection', function (conn) {
+        conn.on('open', function () {
+          broadcastCitizensSync(conn);
+        });
         conn.on('data', function (data) {
           handlePlayerPayload(data, conn);
         });
@@ -410,15 +679,9 @@
       });
     }
 
-    // Eventos UI
-    startBtn.addEventListener('click', function () {
-      startPeerRoom(roomInput.value);
-    });
-
-    newCodeBtn.addEventListener('click', function () {
-      startPeerRoom(randomRoomCode());
-    });
-
+    // Eventos UI principais
+    startBtn.addEventListener('click', function () { startPeerRoom(roomInput.value); });
+    newCodeBtn.addEventListener('click', function () { startPeerRoom(randomRoomCode()); });
     roomInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') startPeerRoom(roomInput.value);
     });
@@ -473,18 +736,20 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
 
-    // Atualiza "visto há Xs" periodicamente
     setInterval(function () {
       renderPlayers();
       renderStats();
     }, 5000);
 
     // Boot
+    loadCitizens();
+    renderCitizensList();
     setupBroadcastChannel();
     let savedCode = '';
     try { savedCode = localStorage.getItem('rpg_gm_room_code') || ''; } catch (_) {}
     const initialCode = sanitizeRoom(new URLSearchParams(window.location.search).get('sala')) || savedCode || randomRoomCode();
     startPeerRoom(initialCode);
+    renderStats();
   }
 
   document.addEventListener('DOMContentLoaded', init);

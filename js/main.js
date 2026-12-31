@@ -85,6 +85,7 @@
     const quickApps = [
       { title: 'Explorador de Arquivos', icon: Icons.explorer, action: function () { global.RetroOS.ExplorerApp.open('C:\\Documentos'); } },
       { title: 'Microsoft Excel 98', icon: Icons.excel, action: function () { global.RetroOS.ExcelApp.open(null); } },
+      { title: 'SIVORC — Registro Civil & IML', icon: Icons.registry, action: function () { global.RetroOS.RegistryApp.open(); } },
       { title: 'Bloco de Notas', icon: Icons.txt, action: function () { global.RetroOS.NotepadApp.open(null); } }
     ];
     quickApps.forEach(function (app) {
@@ -122,6 +123,12 @@
           label: 'Microsoft Excel 98',
           icon: Icons.excel,
           onOpen: function () { global.RetroOS.ExcelApp.open(null); }
+        },
+        {
+          id: 'sys-registry',
+          label: 'SIVORC (IML / Registro)',
+          icon: Icons.registry,
+          onOpen: function () { global.RetroOS.RegistryApp.open(); }
         },
         {
           id: 'sys-trash',
@@ -252,6 +259,7 @@
         <div class="start-items">
           <button type="button" class="start-item" data-start-act="explorer">${Icons.explorer}<span>Explorador de Arquivos</span></button>
           <button type="button" class="start-item" data-start-act="excel">${Icons.excel}<span>Microsoft Excel 98</span></button>
+          <button type="button" class="start-item" data-start-act="registry">${Icons.registry}<span>SIVORC (IML / Registro)</span></button>
           <button type="button" class="start-item" data-start-act="notepad">${Icons.txt}<span>Bloco de Notas</span></button>
           ${recentSection}
           <div class="menu-divider"></div>
@@ -294,6 +302,7 @@
 
       if (act === 'explorer') global.RetroOS.ExplorerApp.open('C:\\Documentos');
       else if (act === 'excel') global.RetroOS.ExcelApp.open(null);
+      else if (act === 'registry') global.RetroOS.RegistryApp.open();
       else if (act === 'notepad') global.RetroOS.NotepadApp.open(null);
       else if (act === 'lock') global.RetroOS.LockScreen.lock();
       else if (act === 'reset') await handleResetRPG();

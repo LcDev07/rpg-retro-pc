@@ -10,15 +10,15 @@
   'use strict';
 
   const OS_CONFIG = {
-    systemName: 'Computador Pessoal',
+    systemName: 'SVORC / IML — Terminal Credenciado',
     workstation: 'PC-FRED',
     userName: 'Fred Fraus',
-    userRole: '',
+    userRole: 'Diretor / Perito Administrativo — SVO & Registro Civil (IML / Justiça)',
     rpgDate: '14/10/1999',
     // Senha de acesso na tela de bloqueio (padrão 4 números - 1 número):
     requirePassword: true,
     password: '1648-2',
-    passwordHint: 'Padrão: 4 números - 1 número (XXXX-X)'
+    passwordHint: 'Padrão: 4 números - 1 número (basta digitar os 5 números)'
   };
 
   const DEFAULT_VFS = {

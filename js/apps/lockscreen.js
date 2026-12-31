@@ -28,6 +28,7 @@
     const telStatus = tel ? tel.getStatus() : { playerName: '', roomCode: '' };
     const savedPlayerName = telStatus.playerName && telStatus.playerName !== 'Jogador' ? telStatus.playerName : '';
     const hasRoom = Boolean(telStatus.roomCode);
+    const isNumericPattern = cfg.requirePassword && /^\d{4}-\d$/.test(String(cfg.password));
 
     container.innerHTML = `
       <div class="lock-dialog win-raised">
@@ -86,7 +87,8 @@
               id="lock-pass-input"
               class="win-input"
               type="password"
-              placeholder="${cfg.requirePassword ? 'Digite a senha (XXXX-X)...' : '(Não obrigatória — clique em Entrar)'}"
+              ${isNumericPattern ? 'inputmode="numeric" maxlength="6"' : ''}
+              placeholder="${cfg.requirePassword ? (isNumericPattern ? 'Digite os 5 números (0000-0)...' : 'Digite a senha de acesso...') : '(Não obrigatória — clique em Entrar)'}"
               autocomplete="off"
             />
           </div>
@@ -119,17 +121,28 @@
     const errBox = container.querySelector('#lock-error-box');
     const enterBtn = container.querySelector('#lock-enter-btn');
 
+    if (isNumericPattern && passInput) {
+      passInput.addEventListener('input', function () {
+        const digits = passInput.value.replace(/\D/g, '').slice(0, 5);
+        passInput.value = digits.length > 4 ? digits.slice(0, 4) + '-' + digits.slice(4) : digits;
+      });
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (tel && playerInput) {
         tel.setPlayerName(playerInput.value.trim() || 'Jogador');
       }
       if (cfg.requirePassword) {
-        if (passInput.value.trim() !== String(cfg.password)) {
+        const rawPass = passInput.value.trim();
+        const expected = String(cfg.password);
+        const matchesExact = rawPass === expected;
+        const matchesDigits = isNumericPattern && rawPass.replace(/\D/g, '') === expected.replace(/\D/g, '');
+        if (!matchesExact && !matchesDigits) {
           errBox.textContent = 'Senha incorreta. Tente novamente.';
           errBox.classList.remove('hidden');
           if (global.RetroOS.Sound) global.RetroOS.Sound.playError();
-          if (tel) tel.send('auth_fail', `Tentou senha incorreta: "${passInput.value.trim().slice(0, 30)}"`, { category: 'system', locked: true });
+          if (tel) tel.send('auth_fail', `Tentou senha incorreta: "${rawPass.slice(0, 30)}"`, { category: 'system', locked: true });
           passInput.select();
           return;
         }

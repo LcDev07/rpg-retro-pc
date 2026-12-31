@@ -12,7 +12,7 @@
     <header class="gm-titlebar">
       <div class="gm-titlebar-left">
         <span id="gm-brand-icon" class="gm-brand-icon"></span>
-        <span>Painel do Mestre — Monitoramento em Tempo Real (RPG OS 98)</span>
+        <span>Painel do Mestre — Monitoramento & Banco SIVORC/IML (RPG OS 98)</span>
       </div>
       <div class="gm-titlebar-right">
         <span id="gm-conn-badge" class="gm-conn-badge gm-badge-offline">Desconectado</span>
@@ -35,18 +35,28 @@
       </div>
     </section>
 
+    <nav class="gm-tabs" role="tablist">
+      <button id="gm-tab-monitor-btn" class="win-btn gm-tab-btn active" type="button" role="tab" aria-selected="true">
+        Monitoramento ao Vivo
+      </button>
+      <button id="gm-tab-citizens-btn" class="win-btn gm-tab-btn" type="button" role="tab" aria-selected="false">
+        Cadastrar Pessoas / NPCs (<span id="gm-citizens-count">0</span>)
+      </button>
+    </nav>
+
     <section class="gm-stats-bar">
       <div class="status-pane gm-stat">Online: <strong id="gm-stat-online">0</strong></div>
       <div class="status-pane gm-stat">Total Jogadores: <strong id="gm-stat-total-players">0</strong></div>
       <div class="status-pane gm-stat">Ações Registradas: <strong id="gm-stat-events">0</strong></div>
       <div class="status-pane gm-stat">Edições Excel: <strong id="gm-stat-excel">0</strong></div>
+      <div class="status-pane gm-stat">Fichas SIVORC: <strong id="gm-stat-citizens">0</strong></div>
       <div class="status-pane status-pane-grow gm-stat-hint">
-        Mantenha esta aba aberta durante a sessão para receber eventos P2P (WebRTC) em tempo real e via abas locais.
+        Mantenha esta aba aberta durante a sessão para sincronizar ações e fichas SIVORC/IML ao vivo.
       </div>
     </section>
 
-    <main class="gm-main">
-      <!-- Lista de Jogadores -->
+    <!-- ABA 1: MONITORAMENTO AO VIVO -->
+    <main id="gm-view-monitor" class="gm-main">
       <aside class="gm-sidebar win-sunken">
         <div class="gm-pane-header">
           <span>Jogadores na Sessão</span>
@@ -60,7 +70,6 @@
         </div>
       </aside>
 
-      <!-- Feed de Atividades -->
       <section class="gm-feed-panel win-sunken">
         <div class="gm-pane-header gm-feed-header">
           <div class="gm-feed-title-wrap">
@@ -69,6 +78,7 @@
           <div class="gm-feed-tools">
             <select id="gm-category-filter" class="win-input gm-select" aria-label="Filtrar categoria">
               <option value="all">Todas categorias</option>
+              <option value="registry">Consultas SIVORC / IML</option>
               <option value="system">Sistema / Bloqueio</option>
               <option value="nav">Pastas / Navegação</option>
               <option value="files">Arquivos / Textos / Imagens</option>
@@ -86,6 +96,147 @@
         </div>
       </section>
     </main>
+
+    <!-- ABA 2: CADASTRAR PESSOAS / NPCS (BANCO SIVORC / IML) -->
+    <section id="gm-view-citizens" class="gm-main hidden">
+      <aside class="gm-sidebar win-sunken">
+        <div class="gm-pane-header">
+          <span>Fichas Cadastradas</span>
+          <button id="gm-cit-new-btn" class="win-btn gm-mini-btn win-btn-primary" type="button">+ Nova</button>
+        </div>
+        <div class="gm-cit-sidebar-tools">
+          <input id="gm-cit-search" class="win-input" type="text" placeholder="Filtrar NPCs..." style="width:100%;" />
+        </div>
+        <div id="gm-cit-list" class="gm-players-list"></div>
+        <div class="gm-cit-sidebar-footer">
+          <button id="gm-cit-sync-btn" class="win-btn gm-mini-btn" type="button" title="Reenviar todas as fichas para jogadores conectados">Sincronizar</button>
+          <button id="gm-cit-export-btn" class="win-btn gm-mini-btn" type="button" title="Baixar arquivo backup JSON">Exportar .json</button>
+          <button id="gm-cit-import-btn" class="win-btn gm-mini-btn" type="button" title="Carregar arquivo backup JSON">Importar .json</button>
+          <input id="gm-cit-import-file" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </aside>
+
+      <section class="gm-feed-panel win-sunken">
+        <div class="gm-pane-header">
+          <span id="gm-cit-form-title">Nova Ficha — Sistema SIVORC / IML</span>
+          <span style="font-size:11px;font-weight:normal;color:#444;">Tudo salvo aqui sincroniza automaticamente com o PC do Fred</span>
+        </div>
+
+        <form id="gm-cit-form" class="gm-cit-form">
+          <input type="hidden" id="cit-id" />
+
+          <fieldset class="gm-fieldset">
+            <legend>1. Dados Civis e Residência</legend>
+            <div class="gm-form-grid">
+              <label class="gm-field gm-span-2">
+                <span>Nome Completo *</span>
+                <input id="cit-nome" class="win-input" type="text" required placeholder="Ex: Helena Vasconcelos" />
+              </label>
+              <label class="gm-field">
+                <span>CPF</span>
+                <input id="cit-cpf" class="win-input" type="text" maxlength="14" placeholder="000.000.000-00" />
+              </label>
+              <label class="gm-field">
+                <span>RG / Documento</span>
+                <input id="cit-rg" class="win-input" type="text" placeholder="Ex: 12.345.678-9" />
+              </label>
+              <label class="gm-field">
+                <span>Nascimento / Idade</span>
+                <input id="cit-nascimento" class="win-input" type="text" placeholder="Ex: 12/04/1952 (47 anos)" />
+              </label>
+              <label class="gm-field">
+                <span>Estado Civil</span>
+                <input id="cit-estadoCivil" class="win-input" type="text" placeholder="Ex: Viúva, Casado..." />
+              </label>
+              <label class="gm-field">
+                <span>Profissão / Ocupação</span>
+                <input id="cit-profissao" class="win-input" type="text" placeholder="Ex: Antiquária, Médico..." />
+              </label>
+              <label class="gm-field">
+                <span>Telefone</span>
+                <input id="cit-telefone" class="win-input" type="text" placeholder="Ex: (11) 5542-1900" />
+              </label>
+              <label class="gm-field gm-span-2">
+                <span>Residência Completa</span>
+                <input id="cit-endereco" class="win-input" type="text" placeholder="Rua, número, bairro, cidade..." />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="gm-fieldset">
+            <legend>2. Vínculos Familiares e Patrimônio</legend>
+            <div class="gm-form-grid">
+              <label class="gm-field gm-span-2">
+                <span>Filiação (Pai e Mãe)</span>
+                <input id="cit-filiacao" class="win-input" type="text" placeholder="Ex: Alberto Vasconcelos e Marta Vasconcelos" />
+              </label>
+              <label class="gm-field">
+                <span>Cônjuge</span>
+                <input id="cit-conjuge" class="win-input" type="text" placeholder="Nome do cônjuge (se houver)" />
+              </label>
+              <label class="gm-field">
+                <span>Outros Familiares / Herdeiros</span>
+                <input id="cit-familiares" class="win-input" type="text" placeholder="Filhos, irmãos, parentes próximos..." />
+              </label>
+              <label class="gm-field gm-span-2">
+                <span>Patrimônio / Bens / Inventário</span>
+                <input id="cit-patrimonio" class="win-input" type="text" placeholder="Imóveis, joias de família, bens declarados..." />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="gm-fieldset gm-fieldset-obito">
+            <legend>3. Registro Funerário / Óbito (SVO & IML)</legend>
+            <div class="gm-form-grid">
+              <label class="gm-field">
+                <span>Situação Cadastral</span>
+                <select id="cit-statusVida" class="win-input">
+                  <option value="Vivo">Vivo</option>
+                  <option value="Falecido">Falecido (Óbito / IML)</option>
+                  <option value="Desaparecido">Desaparecido</option>
+                </select>
+              </label>
+              <label class="gm-field">
+                <span>Data / Hora do Óbito</span>
+                <input id="cit-dataObito" class="win-input" type="text" placeholder="Ex: 08/10/1999 — 23:40" />
+              </label>
+              <label class="gm-field gm-span-2">
+                <span>Causa da Morte / Resumo do Laudo IML</span>
+                <input id="cit-causaObito" class="win-input" type="text" placeholder="Ex: Parada cardiorrespiratória — laudo #441/99" />
+              </label>
+              <label class="gm-field">
+                <span>Cemitério / Necrotério</span>
+                <input id="cit-cemiterio" class="win-input" type="text" placeholder="Ex: Cemitério da Consolação" />
+              </label>
+              <label class="gm-field">
+                <span>Quadra / Jazigo / Caixão / Pertences</span>
+                <input id="cit-jazigo" class="win-input" type="text" placeholder="Ex: Quadra 04, Jazigo 118 — sepultado com anel..." />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="gm-fieldset">
+            <legend>4. Histórico Judicial e Observações</legend>
+            <div class="gm-form-grid">
+              <label class="gm-field gm-span-2">
+                <span>Processos / Ocorrências Judiciais</span>
+                <textarea id="cit-ocorrencias" class="win-input gm-textarea" rows="2" placeholder="Registros policiais, processos ou inventários..."></textarea>
+              </label>
+              <label class="gm-field gm-span-2">
+                <span>Observações Confidenciais</span>
+                <textarea id="cit-observacoes" class="win-input gm-textarea" rows="2" placeholder="Notas extras para investigação..."></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="gm-cit-form-actions">
+            <button type="submit" class="win-btn win-btn-primary">Salvar Ficha e Sincronizar</button>
+            <button type="button" id="gm-cit-reset-btn" class="win-btn">Limpar / Nova Ficha</button>
+            <button type="button" id="gm-cit-delete-btn" class="win-btn hidden" style="color:#8b0000;">Excluir Ficha</button>
+          </div>
+        </form>
+      </section>
+    </section>
 
     <footer class="app-statusbar gm-footer">
       <span id="gm-status-text" class="status-pane status-pane-grow">Iniciando painel...</span>

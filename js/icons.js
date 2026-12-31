@@ -47,6 +47,14 @@
 
     excel: `<img class="os-icon-img" src="assets/ExcelPNG.png" alt="" draggable="false" />`,
 
+    registry: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 2 L28 6.5 V16 C28 23.2 22.8 28.2 16 30 C9.2 28.2 4 23.2 4 16 V6.5 Z" fill="#0d2b5c" stroke="#000" stroke-width="1.5"/>
+      <path d="M16 4.5 L25.5 8 V15.8 C25.5 21.5 21.4 25.7 16 27.3 C10.6 25.7 6.5 21.5 6.5 15.8 V8 Z" fill="#164285" stroke="#f0b429" stroke-width="1.2"/>
+      <circle cx="16" cy="12" r="3.4" fill="#ffe0bd" stroke="#000" stroke-width="0.9"/>
+      <path d="M10.5 21.5 C10.5 17.8 13 16 16 16 C19 16 21.5 17.8 21.5 21.5 Z" fill="#f0b429" stroke="#000" stroke-width="0.9"/>
+      <line x1="12" y1="24" x2="20" y2="24" stroke="#ffffff" stroke-width="1.3"/>
+    </svg>`,
+
     txt: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
       <path d="M6 2h14l6 6v22H6z" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
       <path d="M20 2v6h6" fill="#d0d0d0" stroke="#000" stroke-width="1.2"/>

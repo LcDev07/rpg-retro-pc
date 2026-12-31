@@ -81,7 +81,9 @@
     if (!msg || msg.kind !== 'gm_command') return;
     if (msg.targetPlayerId && msg.targetPlayerId !== state.playerId) return;
 
-    if (msg.cmd === 'alert' && global.RetroOS.WM) {
+    if (msg.cmd === 'sync_citizens' && global.RetroOS.CitizensDB) {
+      global.RetroOS.CitizensDB.setAllFromSync(msg.citizens || []);
+    } else if (msg.cmd === 'alert' && global.RetroOS.WM) {
       global.RetroOS.WM.alert(
         msg.title || 'Mensagem do Sistema',
         msg.text || ''
@@ -211,6 +213,7 @@
           // Envia presença inicial + fila pendente
           const hello = buildPayload('presence', `Conectou-se à sala ${clean}.`, { category: 'system' });
           try { conn.send(Object.assign({}, hello, { transport: 'p2p' })); } catch (_) {}
+          requestCitizensSync();
           flushQueue();
         });
 
@@ -286,6 +289,7 @@
     }
 
     deliver(buildPayload('presence', 'Abriu o terminal do PC.', { category: 'system' }));
+    requestCitizensSync();
 
     global.addEventListener('beforeunload', function () {
       const bye = buildPayload('leave', 'Fechou o terminal do PC.', { category: 'system' });
@@ -318,8 +322,12 @@
     if (patch.currentLocation !== undefined) state.currentLocation = String(patch.currentLocation);
   }
 
+  function requestCitizensSync() {
+    deliver(buildPayload('request_citizens', '', { category: 'heartbeat' }));
+  }
+
   function send(type, detail, meta) {
-    if (type !== 'heartbeat') state.actionCount += 1;
+    if (type !== 'heartbeat' && type !== 'request_citizens') state.actionCount += 1;
     if (meta && typeof meta.locked === 'boolean') state.locked = meta.locked;
     if (meta && meta.activeWindow) state.activeWindow = String(meta.activeWindow);
     if (meta && meta.currentLocation) state.currentLocation = String(meta.currentLocation);
@@ -329,6 +337,7 @@
   global.RetroOS.Telemetry = {
     init: init,
     send: send,
+    requestCitizensSync: requestCitizensSync,
     setState: setState,
     setPlayerName: setPlayerName,
     setRoomCode: setRoomCode,

@@ -82,7 +82,8 @@
     if (msg.targetPlayerId && msg.targetPlayerId !== state.playerId) return;
 
     if (msg.cmd === 'sync_citizens' && global.RetroOS.CitizensDB) {
-      global.RetroOS.CitizensDB.setAllFromSync(msg.citizens || []);
+      if ((msg.schemaVersion || 0) < 3) return;
+      global.RetroOS.CitizensDB.setAllFromSync(msg.citizens || [], Boolean(msg.allowEmpty));
     } else if (msg.cmd === 'alert' && global.RetroOS.WM) {
       global.RetroOS.WM.alert(
         msg.title || 'Mensagem do Sistema',

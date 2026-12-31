@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel do Mestre — RPG OS 98</title>
-  <link rel="stylesheet" href="css/win98.css" />
-  <link rel="stylesheet" href="css/mestre.css" />
+  <link rel="stylesheet" href="css/win98.css?v=20261231c" />
+  <link rel="stylesheet" href="css/mestre.css?v=20261231c" />
 </head>
 <body class="gm-body">
   <div class="gm-shell win-raised">
@@ -115,6 +115,7 @@
         <div id="gm-cit-list" class="gm-players-list"></div>
         <div class="gm-cit-sidebar-footer">
           <button id="gm-cit-sync-btn" class="win-btn gm-mini-btn" type="button" title="Reenviar todas as fichas para jogadores conectados">Sincronizar</button>
+          <button id="gm-cit-restore-facade-btn" class="win-btn gm-mini-btn" type="button" title="Restaurar as 50 fichas de fachada sem apagar as da campanha">Restaurar 50</button>
           <button id="gm-cit-export-btn" class="win-btn gm-mini-btn" type="button" title="Baixar arquivo backup JSON">Exportar .json</button>
           <button id="gm-cit-import-btn" class="win-btn gm-mini-btn" type="button" title="Carregar arquivo backup JSON">Importar .json</button>
           <input id="gm-cit-import-file" type="file" accept=".json,application/json" class="hidden" />
@@ -255,8 +256,8 @@
 
   <!-- PeerJS para conexão em tempo real entre computadores diferentes via GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <script src="js/icons.js" defer></script>
-  <script src="js/data/default-citizens.js" defer></script>
-  <script src="js/apps/gm-panel.js" defer></script>
+  <script src="js/icons.js?v=20261231c" defer></script>
+  <script src="js/data/default-citizens.js?v=20261231c" defer></script>
+  <script src="js/apps/gm-panel.js?v=20261231c" defer></script>
 </body>
 </html>

@@ -6,8 +6,9 @@
 (function (global) {
   'use strict';
 
-  const SESSION_KEY = 'rpg_synced_citizens_v2';
-  const LOCAL_GM_KEY = 'rpg_gm_citizens_v2';
+  const SESSION_KEY = 'rpg_synced_citizens_v3';
+  const LOCAL_GM_KEY = 'rpg_gm_citizens_v3';
+  const CLEARED_KEY = 'rpg_gm_facade_cleared_v3';
 
   function getDefaultCitizens() {
     if (global.RetroOS && Array.isArray(global.RetroOS.DEFAULT_CITIZENS)) {
@@ -72,15 +73,25 @@
     };
   }
 
+  function isExplicitlyCleared() {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem(CLEARED_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   function loadInitial() {
     if (initialized) return;
     initialized = true;
+    const cleared = isExplicitlyCleared();
+
     try {
       if (typeof sessionStorage !== 'undefined') {
         const synced = sessionStorage.getItem(SESSION_KEY);
         if (synced) {
           const parsed = JSON.parse(synced);
-          if (Array.isArray(parsed)) {
+          if (Array.isArray(parsed) && (parsed.length > 0 || cleared)) {
             citizens = parsed.map(normalizeRecord).filter(Boolean);
             return;
           }
@@ -93,7 +104,7 @@
         const localGm = localStorage.getItem(LOCAL_GM_KEY);
         if (localGm) {
           const parsed = JSON.parse(localGm);
-          if (Array.isArray(parsed)) {
+          if (Array.isArray(parsed) && (parsed.length > 0 || cleared)) {
             citizens = parsed.map(normalizeRecord).filter(Boolean);
             return;
           }
@@ -101,7 +112,7 @@
       }
     } catch (_) {}
 
-    citizens = deepClone(getDefaultCitizens()).map(normalizeRecord).filter(Boolean);
+    citizens = cleared ? [] : deepClone(getDefaultCitizens()).map(normalizeRecord).filter(Boolean);
   }
 
   function emitChange() {
@@ -121,9 +132,14 @@
     return found ? deepClone(found) : null;
   }
 
-  function setAllFromSync(list) {
+  function setAllFromSync(list, allowEmpty) {
     initialized = true;
-    citizens = Array.isArray(list) ? list.map(normalizeRecord).filter(Boolean) : [];
+    const normalized = Array.isArray(list) ? list.map(normalizeRecord).filter(Boolean) : [];
+    if (normalized.length === 0 && !allowEmpty) {
+      citizens = deepClone(getDefaultCitizens()).map(normalizeRecord).filter(Boolean);
+    } else {
+      citizens = normalized;
+    }
     try {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(citizens));

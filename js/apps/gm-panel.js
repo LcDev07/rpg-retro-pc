@@ -9,8 +9,9 @@
 
   const CHANNEL_NAME = 'rpg-retro-pc-telemetry-v1';
   const PEER_PREFIX = 'rpg-retro-pc-gm-';
-  const CITIZENS_STORAGE_KEY = 'rpg_gm_citizens_v2';
-  const LEGACY_CITIZENS_KEY = 'rpg_gm_citizens_v1';
+  const CITIZENS_STORAGE_KEY = 'rpg_gm_citizens_v3';
+  const CLEARED_STORAGE_KEY = 'rpg_gm_facade_cleared_v3';
+  const LEGACY_KEYS = ['rpg_gm_citizens_v2', 'rpg_gm_citizens_v1'];
 
   let peer = null;
   let bc = null;
@@ -83,36 +84,42 @@
   }
 
   function loadCitizens() {
+    let explicitlyCleared = false;
+    try { explicitlyCleared = localStorage.getItem(CLEARED_STORAGE_KEY) === '1'; } catch (_) {}
+
     try {
       const saved = localStorage.getItem(CITIZENS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
+        if (Array.isArray(parsed) && (parsed.length > 0 || explicitlyCleared)) {
           gmCitizens = parsed;
           return;
         }
       }
     } catch (_) {}
 
-    // Primeira carga em v2: preserva fichas criadas na v1 (se houver) + carrega as 50 de fachada
-    let migrated = [];
-    try {
-      const oldSaved = localStorage.getItem(LEGACY_CITIZENS_KEY);
-      if (oldSaved) {
+    // Primeira carga em v3: preserva fichas da campanha de v1/v2 (se houver) + carrega as 50 de fachada
+    const migrated = [];
+    const seenIds = new Set();
+    LEGACY_KEYS.forEach(function (key) {
+      try {
+        const oldSaved = localStorage.getItem(key);
+        if (!oldSaved) return;
         const oldParsed = JSON.parse(oldSaved);
-        if (Array.isArray(oldParsed)) {
-          migrated = oldParsed.map(function (item) {
-            return Object.assign({}, item, { isFacade: false });
-          });
-        }
-      }
-    } catch (_) {}
+        if (!Array.isArray(oldParsed)) return;
+        oldParsed.forEach(function (item) {
+          if (item && item.id && !item.isFacade && !seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            migrated.push(Object.assign({}, item, { isFacade: false }));
+          }
+        });
+      } catch (_) {}
+    });
 
     const defaults = (window.RetroOS && Array.isArray(window.RetroOS.DEFAULT_CITIZENS))
       ? JSON.parse(JSON.stringify(window.RetroOS.DEFAULT_CITIZENS))
       : [];
 
-    const seenIds = new Set(migrated.map(function (x) { return x.id; }));
     gmCitizens = migrated.concat(defaults.filter(function (d) { return !seenIds.has(d.id); }));
     saveCitizensLocal();
   }
@@ -120,6 +127,11 @@
   function saveCitizensLocal() {
     try {
       localStorage.setItem(CITIZENS_STORAGE_KEY, JSON.stringify(gmCitizens));
+      if (gmCitizens.length === 0) {
+        localStorage.setItem(CLEARED_STORAGE_KEY, '1');
+      } else {
+        localStorage.removeItem(CLEARED_STORAGE_KEY);
+      }
     } catch (_) {}
   }
 
@@ -161,6 +173,7 @@
     const citSearchInput = document.getElementById('gm-cit-search');
     const citNewBtn = document.getElementById('gm-cit-new-btn');
     const citSyncBtn = document.getElementById('gm-cit-sync-btn');
+    const citRestoreFacadeBtn = document.getElementById('gm-cit-restore-facade-btn');
     const citExportBtn = document.getElementById('gm-cit-export-btn');
     const citImportBtn = document.getElementById('gm-cit-import-btn');
     const citImportFile = document.getElementById('gm-cit-import-file');
@@ -223,6 +236,8 @@
       const msg = {
         kind: 'gm_command',
         cmd: 'sync_citizens',
+        schemaVersion: 3,
+        allowEmpty: gmCitizens.length === 0,
         citizens: gmCitizens
       };
       if (singleConn && singleConn.open) {
@@ -549,6 +564,29 @@
       broadcastCitizensSync();
       statusText.textContent = `${gmCitizens.length} ficha(s) sincronizada(s) com os jogadores conectados.`;
     });
+
+    if (citRestoreFacadeBtn) {
+      citRestoreFacadeBtn.addEventListener('click', function () {
+        const defaults = (window.RetroOS && Array.isArray(window.RetroOS.DEFAULT_CITIZENS))
+          ? JSON.parse(JSON.stringify(window.RetroOS.DEFAULT_CITIZENS))
+          : [];
+        const existingIds = new Set(gmCitizens.map(function (c) { return c.id; }));
+        let added = 0;
+        defaults.forEach(function (d) {
+          if (!existingIds.has(d.id)) {
+            gmCitizens.push(d);
+            added++;
+          }
+        });
+        saveCitizensLocal();
+        broadcastCitizensSync();
+        renderCitizensList();
+        renderStats();
+        statusText.textContent = added > 0
+          ? `${added} ficha(s) de fachada restaurada(s) e sincronizada(s)!`
+          : 'Todas as 50 fichas de fachada já estão presentes na base.';
+      });
+    }
 
     citExportBtn.addEventListener('click', function () {
       const blob = new Blob([JSON.stringify(gmCitizens, null, 2)], { type: 'application/json;charset=utf-8;' });

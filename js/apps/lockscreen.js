@@ -86,7 +86,7 @@
               id="lock-pass-input"
               class="win-input"
               type="password"
-              placeholder="${cfg.requirePassword ? 'Digite a senha de acesso...' : '(Não obrigatória — clique em Entrar)'}"
+              placeholder="${cfg.requirePassword ? 'Digite a senha (XXXX-X)...' : '(Não obrigatória — clique em Entrar)'}"
               autocomplete="off"
             />
           </div>
@@ -97,7 +97,7 @@
           }
 
           ${cfg.requirePassword
-            ? `<div class="lock-status-note">Dica: ${esc(cfg.passwordHint || 'Solicite ao Mestre.')}</div>`
+            ? (cfg.passwordHint ? `<div class="lock-status-note">Dica: ${esc(cfg.passwordHint)}</div>` : '')
             : `<div class="lock-status-note">Sessão liberada — nenhuma senha obrigatória. Clique em <strong>Entrar</strong> ou pressione <strong>Enter</strong>.</div>`
           }
 
@@ -129,7 +129,7 @@
           errBox.textContent = 'Senha incorreta. Tente novamente.';
           errBox.classList.remove('hidden');
           if (global.RetroOS.Sound) global.RetroOS.Sound.playError();
-          if (tel) tel.send('auth_fail', 'Tentou entrar com senha incorreta.', { category: 'system', locked: true });
+          if (tel) tel.send('auth_fail', `Tentou senha incorreta: "${passInput.value.trim().slice(0, 30)}"`, { category: 'system', locked: true });
           passInput.select();
           return;
         }

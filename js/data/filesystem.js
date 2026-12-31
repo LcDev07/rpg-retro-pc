@@ -12,13 +12,13 @@
   const OS_CONFIG = {
     systemName: 'Instituto São Lucas — Terminal Interno',
     workstation: 'ESTACAO-04',
-    userName: 'Dr. Henrique Valença',
+    userName: 'Fred Fraus',
     userRole: 'Pesquisador Chefe — Setor de Arquivos',
     rpgDate: '14/10/1999',
-    // Para ativar senha na tela de bloqueio no futuro, mude para true:
-    requirePassword: false,
-    password: '4092',
-    passwordHint: 'Código do crachá de acesso do Subsolo (ver logs do sistema)'
+    // Para ativar ou desativar senha na tela de bloqueio, altere abaixo:
+    requirePassword: true,
+    password: '1648-2',
+    passwordHint: 'Padrão: 4 números - 1 número (XXXX-X)'
   };
 
   function svgToDataUri(svg) {
@@ -48,7 +48,7 @@
       <rect x="395" y="85" width="190" height="125" fill="#2c1630" stroke="#f87171" stroke-width="2.2" stroke-dasharray="6 4"/>
       <text x="434" y="136" fill="#fecaca" font-family="Courier New, monospace" font-size="13" font-weight="bold">CÂMARA 04</text>
       <text x="424" y="156" fill="#fca5a5" font-family="Courier New, monospace" font-size="11">[ACESSO RESTRITO]</text>
-      <text x="442" y="176" fill="#fde047" font-family="Courier New, monospace" font-size="11">CÓD: #4092</text>
+      <text x="442" y="176" fill="#fde047" font-family="Courier New, monospace" font-size="11">CÓD: #1648-2</text>
 
       <!-- Corredor Central -->
       <rect x="50" y="210" width="535" height="58" fill="#133d73" stroke="#e0f2fe" stroke-width="2"/>
@@ -121,7 +121,7 @@ Verifique três coisas imediatamente:
 3. Confira a Lixeira — tentei apagar um arquivo ontem à noite quando ouvi passos no corredor.
 
 Se o alarme tocar, não use o elevador.
-— Dr. Henrique Valença (14/10/1999, 01:47)`
+— Fred Fraus (14/10/1999, 01:47)`
           },
           'Orcamento_Laboratorio.xls': {
             type: 'file',
@@ -221,7 +221,7 @@ A Diretoria determinou sigilo absoluto e proibiu novas medições sem autorizaç
                     D1: { v: 'Ramal', s: { bold: true, bg: '#000080', color: '#ffffff', align: 'center' } },
                     E1: { v: 'Nível Acesso', s: { bold: true, bg: '#000080', color: '#ffffff', align: 'center' } },
 
-                    A2: { v: '#4092', s: { align: 'center', bg: '#fff3cd', bold: true } }, B2: { v: 'Dr. Henrique Valença' }, C2: { v: 'Pesquisa' }, D2: { v: '204', s: { align: 'center' } }, E2: { v: 'Nível 4 (B2)', s: { align: 'center' } },
+                    A2: { v: '#1648-2', s: { align: 'center', bg: '#fff3cd', bold: true } }, B2: { v: 'Fred Fraus' }, C2: { v: 'Pesquisa' }, D2: { v: '204', s: { align: 'center' } }, E2: { v: 'Nível 4 (B2)', s: { align: 'center' } },
                     A3: { v: '#3118', s: { align: 'center' } }, B3: { v: 'Dra. Clara Mendonça' }, C3: { v: 'Médico' }, D3: { v: '219', s: { align: 'center' } }, E3: { v: 'Nível 3', s: { align: 'center' } },
                     A4: { v: '#1001', s: { align: 'center' } }, B4: { v: 'Arthur Azevedo' }, C4: { v: 'Diretoria' }, D4: { v: '101', s: { align: 'center' } }, E4: { v: 'Nível 5 (Total)', s: { align: 'center' } },
                     A5: { v: '#2740', s: { align: 'center' } }, B5: { v: 'Sérgio Nogueira' }, C5: { v: 'Segurança' }, D5: { v: '112', s: { align: 'center' } }, E5: { v: 'Nível 3 (B2)', s: { align: 'center' } },
@@ -313,11 +313,11 @@ A Diretoria determinou sigilo absoluto e proibiu novas medições sem autorizaç
 Gravado em: 12/10/1999 | Microfone da Câmara 04
 
 [00:00:12] (Ruído estático constante, zumbido grave)
-[00:00:28] DR. VALENÇA: "Iniciando teste de ressonância com o Sujeito 07. Frequência estável."
-[00:01:04] SUJEITO 07: "O senhor também está ouvindo o relógio atrás da parede?"
-[00:01:11] DR. VALENÇA: "Não há nenhum relógio aí, apenas isolamento de chumbo."
+[00:00:28] FRED FRAUS: "Iniciando teste de ressonância com o Sujeito 07. Frequência estável."
+[00:01:04] SUJEITO 07: "Você também está ouvindo o relógio atrás da parede?"
+[00:01:11] FRED FRAUS: "Não há nenhum relógio aí, apenas isolamento de chumbo."
 [00:01:19] (Som metálico grave — frequência sobe para 442 Hz)
-[00:01:26] SUJEITO 07: "Ele sabe o número do seu crachá, doutor."
+[00:01:26] SUJEITO 07: "Ele sabe o número do seu crachá, Fred."
 [00:01:31] (Corte brusco na gravação)`
               }
             }
@@ -360,10 +360,10 @@ Gravado em: 12/10/1999 | Microfone da Câmara 04
                   ]
                 }
               },
-              'Nota_Dr_Valenca.txt': {
+              'Nota_Fred_Fraus.txt': {
                 type: 'file',
                 ext: 'txt',
-                name: 'Nota_Dr_Valenca.txt',
+                name: 'Nota_Fred_Fraus.txt',
                 modified: '13/10/1999 17:09',
                 content:
 `OBSERVAÇÃO CLÍNICA — SUJEITO 07
@@ -427,12 +427,12 @@ ao lado do elevador B2 foi aberta por dentro.`
             modified: '14/10/1999 02:13',
             content:
 `[1999-10-13 08:01:12] BOOT OK — ESTACAO-04 (RPG OS 98 v4.10)
-[1999-10-13 08:02:05] LOGIN: H.VALENCA (CRACHA #4092) — OK
-[1999-10-13 19:44:31] LOGOFF: H.VALENCA
-[1999-10-14 01:41:09] LOGIN: H.VALENCA (CRACHA #4092) — OK
+[1999-10-13 08:02:05] LOGIN: F.FRAUS (CRACHA #1648-2) — OK
+[1999-10-13 19:44:31] LOGOFF: F.FRAUS
+[1999-10-14 01:41:09] LOGIN: F.FRAUS (CRACHA #1648-2) — OK
 [1999-10-14 01:48:22] FILE_MOVE: RASCUNHO_DEMISSAO.txt -> C:\\Lixeira
 [1999-10-14 01:48:25] FILE_MOVE: Planilha_Oculta_Backup.xls -> C:\\Lixeira
-[1999-10-14 02:13:04] WARN: ACESSO REMOTO DETECTADO — PORTA SUBSOLO B2 DESTRAVADA COM CRACHA #4092
+[1999-10-14 02:13:04] WARN: ACESSO REMOTO DETECTADO — PORTA SUBSOLO B2 DESTRAVADA COM CRACHA #1648-2
 [1999-10-14 02:14:09] CAM-04: FRAME SALVO EM C:\\Documentos\\Evidencias\\Foto_Camera_04.bmp`
           },
           'manual_mestre_rpg.txt': {
@@ -471,10 +471,10 @@ Apresento minha demissão irrevogável. Não posso continuar assinando os laudos
 do Projeto Éter sabendo que os valores de "Pagamentos_Externos.xls" foram
 desviados para financiar a ampliação clandestina da Câmara 04.
 
-Deixei o código da porta do Subsolo B2 (#4092) ativo apenas até amanhã.
+Deixei o código da porta do Subsolo B2 (#1648-2) ativo apenas até amanhã.
 Se algo acontecer comigo, procurem o backup na Lixeira.
 
-— Dr. Henrique Valença`
+— Fred Fraus`
           },
           'Planilha_Oculta_Backup.xls': {
             type: 'file',

@@ -57,8 +57,8 @@
             <div class="lock-avatar">${Icons.user}</div>
             <div>
               <div class="lock-user-name">${esc(cfg.userName)}</div>
-              <div class="lock-user-role">${esc(cfg.userRole)}</div>
-              <div class="lock-user-station">TERMINAL: ${esc(cfg.workstation)} // REDE INTERNA ATIVA</div>
+              ${cfg.userRole ? `<div class="lock-user-role">${esc(cfg.userRole)}</div>` : ''}
+              <div class="lock-user-station">TERMINAL: ${esc(cfg.workstation)}</div>
             </div>
           </div>
 

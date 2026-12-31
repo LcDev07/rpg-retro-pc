@@ -222,6 +222,15 @@
     function refreshPcWorkbooksMenu() {
       const files = VFS.findFilesByExt('xls');
       pcWorkbooksEl.innerHTML = '';
+      if (files.length === 0) {
+        const emptyBtn = document.createElement('button');
+        emptyBtn.type = 'button';
+        emptyBtn.className = 'menu-action';
+        emptyBtn.disabled = true;
+        emptyBtn.innerHTML = '<span>(Nenhuma planilha salva)</span>';
+        pcWorkbooksEl.appendChild(emptyBtn);
+        return;
+      }
       files.forEach(function (f) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -860,8 +869,8 @@
           `• =CONT.SE(F2:F8; "AUDITORIA") / =SOMASE(...)\n` +
           `• =CONT.NUM(...) / =CONT.VALORES(...)\n` +
           `• =ARRED(MEDIA(C2:C7); 1) / =ABS(...) / =RAIZ(...)\n` +
-          `• =PROCV("SUJ-07"; A2:E7; 4)\n` +
-          `• Referência entre abas: =Despesas_Q3!E9\n` +
+          `• =PROCV("Item1"; A2:E7; 4)\n` +
+          `• Referência entre abas: =Plan1!E9\n` +
           `• Referência absoluta: =C2/$C$7`
         );
       }

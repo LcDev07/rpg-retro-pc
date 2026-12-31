@@ -84,7 +84,7 @@
     // Quick Launch na barra de tarefas
     const quickApps = [
       { title: 'Explorador de Arquivos', icon: Icons.explorer, action: function () { global.RetroOS.ExplorerApp.open('C:\\Documentos'); } },
-      { title: 'Microsoft Excel 98', icon: Icons.excel, action: function () { global.RetroOS.ExcelApp.open('C:\\Area_de_Trabalho\\Orcamento_Laboratorio.xls'); } },
+      { title: 'Microsoft Excel 98', icon: Icons.excel, action: function () { global.RetroOS.ExcelApp.open(null); } },
       { title: 'Bloco de Notas', icon: Icons.txt, action: function () { global.RetroOS.NotepadApp.open(null); } }
     ];
     quickApps.forEach(function (app) {
@@ -121,13 +121,7 @@
           id: 'sys-excel',
           label: 'Microsoft Excel 98',
           icon: Icons.excel,
-          onOpen: function () { global.RetroOS.ExcelApp.open('C:\\Area_de_Trabalho\\Orcamento_Laboratorio.xls'); }
-        },
-        {
-          id: 'sys-evidencias',
-          label: 'Evidências (Atalho)',
-          icon: Icons.folder,
-          onOpen: function () { global.RetroOS.ExplorerApp.open('C:\\Documentos\\Evidencias'); }
+          onOpen: function () { global.RetroOS.ExcelApp.open(null); }
         },
         {
           id: 'sys-trash',
@@ -243,9 +237,13 @@
     // Menu Iniciar
     function renderStartMenu() {
       const xlsFiles = VFS.findFilesByExt('xls').slice(0, 4);
-      const recentHtml = xlsFiles.map(function (f) {
-        return `<button type="button" class="start-item" data-open-path="${esc(f.path)}">${Icons.excel}<span>${esc(f.name)}</span></button>`;
-      }).join('');
+      const recentSection = xlsFiles.length > 0
+        ? `<div class="menu-divider"></div>
+          <div class="start-section-title">Planilhas no Computador</div>
+          ${xlsFiles.map(function (f) {
+            return `<button type="button" class="start-item" data-open-path="${esc(f.path)}">${Icons.excel}<span>${esc(f.name)}</span></button>`;
+          }).join('')}`
+        : '';
 
       startMenu.innerHTML = `
         <div class="start-sidebar">
@@ -255,9 +253,7 @@
           <button type="button" class="start-item" data-start-act="explorer">${Icons.explorer}<span>Explorador de Arquivos</span></button>
           <button type="button" class="start-item" data-start-act="excel">${Icons.excel}<span>Microsoft Excel 98</span></button>
           <button type="button" class="start-item" data-start-act="notepad">${Icons.txt}<span>Bloco de Notas</span></button>
-          <div class="menu-divider"></div>
-          <div class="start-section-title">Planilhas no Computador</div>
-          ${recentHtml}
+          ${recentSection}
           <div class="menu-divider"></div>
           <button type="button" class="start-item" data-start-act="reset">${Icons.reset}<span>Restaurar Arquivos RPG</span></button>
           <button type="button" class="start-item" data-start-act="lock">${Icons.lock}<span>Bloquear Computador...</span></button>

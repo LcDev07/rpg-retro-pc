@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'rpg_retro_pc_vfs_v2';
+  const STORAGE_KEY = 'rpg_retro_pc_vfs_v3';
   const listeners = new Set();
   let rootTree = null;
 

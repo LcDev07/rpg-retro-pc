@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG OS 98 — Estação de Trabalho 04</title>
+  <link rel="stylesheet" href="css/win98.css" />
+</head>
+<body>
+  <!-- Tela de Bloqueio / Logon do Windows 98/2000 -->
+  <div id="lock-screen" class="lock-screen" role="dialog" aria-label="Tela de bloqueio"></div>
+
+  <!-- Área de Trabalho -->
+  <div id="desktop" class="desktop">
+    <div id="desktop-icons" class="desktop-icons" aria-label="Ícones da Área de Trabalho"></div>
+    <div id="windows-layer" class="windows-layer"></div>
+  </div>
+
+  <!-- Menu Iniciar -->
+  <div id="start-menu" class="start-menu win-raised hidden" role="menu" aria-label="Menu Iniciar"></div>
+
+  <!-- Barra de Tarefas -->
+  <div id="taskbar" class="taskbar win-raised" role="toolbar" aria-label="Barra de tarefas">
+    <button id="start-btn" class="win-btn start-btn" type="button" aria-haspopup="true" aria-expanded="false">
+      <span id="start-btn-icon" class="start-btn-icon"></span>
+      <span>Iniciar</span>
+    </button>
+    <div class="taskbar-sep"></div>
+    <div id="quick-launch" class="quick-launch"></div>
+    <div class="taskbar-sep"></div>
+    <div id="taskbar-windows" class="taskbar-windows"></div>
+    <div id="system-tray" class="system-tray win-sunken">
+      <button id="tray-sound-btn" class="tray-icon-btn" type="button" title="Som do sistema"></button>
+      <button id="tray-crt-btn" class="tray-icon-btn" type="button" title="Alternar efeito monitor CRT"></button>
+      <button id="tray-reset-btn" class="tray-icon-btn" type="button" title="Restaurar arquivos padrão do RPG"></button>
+      <span id="tray-clock" class="tray-clock" title="">--:--</span>
+    </div>
+  </div>
+
+  <!-- Menu de Contexto Global -->
+  <div id="context-menu" class="context-menu win-raised hidden" role="menu"></div>
+
+  <!-- Camada de Diálogos Modais -->
+  <div id="modal-layer" class="modal-layer hidden"></div>
+
+  <!-- Efeito CRT Opcional -->
+  <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Scripts em ordem exata de dependência (sem type="module" para funcionar em file://) -->
+  <script src="js/icons.js"></script>
+  <script src="js/data/filesystem.js"></script>
+  <script src="js/engine/vfs.js"></script>
+  <script src="js/engine/excel-engine.js"></script>
+  <script src="js/engine/sound.js"></script>
+  <script src="js/apps/window-manager.js"></script>
+  <script src="js/apps/lockscreen.js"></script>
+  <script src="js/apps/notepad-app.js"></script>
+  <script src="js/apps/image-viewer-app.js"></script>
+  <script src="js/apps/explorer.js"></script>
+  <script src="js/apps/excel-app.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

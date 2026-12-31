@@ -1,0 +1,1516 @@
+/* ==========================================================================
+   RPG OS 98 — Estilo Windows 98 / 2000 Retrô Autêntico
+   ========================================================================== */
+
+:root {
+  --win-bg: #c0c0c0;
+  --win-bg-light: #d4d0c8;
+  --win-desktop: #008080;
+  --win-navy: #000080;
+  --win-blue-grad: #1084d0;
+  --win-inactive: #808080;
+  --win-inactive-grad: #b5b5b5;
+  --win-light: #ffffff;
+  --win-highlight: #dfdfdf;
+  --win-shadow: #808080;
+  --win-dark: #404040;
+  --win-black: #000000;
+  --win-text: #000000;
+  --win-text-muted: #505050;
+  --win-excel-green: #1d6f42;
+  --font-ui: 'Tahoma', 'MS Sans Serif', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Lucida Console', 'Courier New', monospace;
+  --taskbar-h: 30px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--win-text);
+  background: var(--win-desktop);
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Bordas 3D Clássicas Windows 98
+   ========================================================================== */
+
+.win-raised {
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  box-shadow: inset 1px 1px 0 var(--win-highlight), inset -1px -1px 0 var(--win-shadow);
+}
+
+.win-sunken {
+  background: var(--win-light);
+  border-top: 2px solid var(--win-shadow);
+  border-left: 2px solid var(--win-shadow);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-dark), inset -1px -1px 0 var(--win-highlight);
+}
+
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 10px;
+  min-height: 23px;
+  background: var(--win-bg);
+  color: var(--win-text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  box-shadow: inset -1px -1px 0 var(--win-shadow), inset 1px 1px 0 var(--win-highlight);
+  outline: none;
+}
+
+.win-btn:hover:not(:disabled) {
+  background: #c8c8c8;
+}
+
+.win-btn:active:not(:disabled),
+.win-btn.active {
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-shadow);
+  padding-top: 4px;
+  padding-left: 11px;
+  padding-bottom: 2px;
+  padding-right: 9px;
+}
+
+.win-btn:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+.win-btn:disabled {
+  color: var(--win-shadow);
+  text-shadow: 1px 1px 0 var(--win-light);
+  cursor: default;
+}
+
+.win-btn-primary {
+  font-weight: bold;
+  outline: 1px solid #000;
+}
+
+.win-input {
+  background: var(--win-light);
+  color: var(--win-text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 3px 5px;
+  border-top: 2px solid var(--win-shadow);
+  border-left: 2px solid var(--win-shadow);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+  outline: none;
+  user-select: text;
+}
+
+/* Scrollbars Retrô */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+  background: #dfdfdf;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--win-bg);
+}
+
+/* ==========================================================================
+   Tela de Bloqueio / Logon
+   ========================================================================== */
+
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background:
+    linear-gradient(rgba(0, 28, 72, 0.52), rgba(0, 28, 72, 0.62)),
+    url('../assets/fundoWinXP.png') center center / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lock-dialog {
+  width: 440px;
+  max-width: 96vw;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.lock-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: linear-gradient(90deg, var(--win-navy), var(--win-blue-grad));
+  color: #fff;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.lock-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lock-banner {
+  background: linear-gradient(135deg, #001858 0%, #0a4fa3 55%, #1978c8 100%);
+  color: #fff;
+  padding: 14px 18px;
+  border-bottom: 3px solid #f0b429;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lock-banner-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lock-banner-title {
+  font-size: 19px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  line-height: 1.1;
+}
+
+.lock-banner-sub {
+  font-size: 11px;
+  color: #d6e9ff;
+  margin-top: 2px;
+}
+
+.lock-clock-box {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.lock-clock-time {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.lock-clock-date {
+  font-size: 11px;
+  color: #cfe4ff;
+}
+
+.lock-body {
+  padding: 16px 18px 14px;
+  background: var(--win-bg);
+}
+
+.lock-user-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  margin-bottom: 14px;
+  background: #d8d8d8;
+  border: 1px solid var(--win-shadow);
+  box-shadow: inset 1px 1px 0 var(--win-light);
+}
+
+.lock-avatar {
+  width: 48px;
+  height: 48px;
+  background: #003366;
+  border: 2px solid var(--win-light);
+  box-shadow: 1px 1px 0 var(--win-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lock-user-name {
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.lock-user-role {
+  color: #333;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.lock-user-station {
+  color: #000080;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.lock-form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.lock-form-row label {
+  width: 90px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.lock-form-row input {
+  flex: 1;
+}
+
+.lock-status-note {
+  font-size: 11px;
+  color: #004400;
+  background: #e6f2e6;
+  border: 1px solid #88b088;
+  padding: 6px 8px;
+  margin-bottom: 12px;
+}
+
+.lock-error {
+  font-size: 11px;
+  color: #8b0000;
+  background: #fde8e8;
+  border: 1px solid #cc6666;
+  padding: 6px 8px;
+  margin-bottom: 12px;
+}
+
+.lock-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--win-shadow);
+  box-shadow: inset 0 1px 0 var(--win-light);
+}
+
+.lock-footer-tip {
+  margin-top: 14px;
+  color: #d8f8f8;
+  font-size: 11px;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Área de Trabalho e Ícones
+   ========================================================================== */
+
+.desktop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--taskbar-h);
+  background: var(--win-desktop) url('../assets/fundoWinXP.png') center center / cover no-repeat;
+  overflow: hidden;
+}
+
+.desktop-icons {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px 12px;
+  z-index: 1;
+}
+
+.desktop-icon {
+  width: 82px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+  border: 1px solid transparent;
+  text-align: center;
+}
+
+.desktop-icon-img {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.desktop-icon-img svg,
+.desktop-icon-img img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+.desktop-icon-label {
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1.25;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.75);
+  word-break: break-word;
+  padding: 1px 3px;
+}
+
+.desktop-icon.selected .desktop-icon-label {
+  background: var(--win-navy);
+  color: #ffffff;
+  outline: 1px dotted #ffff00;
+  text-shadow: none;
+}
+
+.desktop-icon.selected .desktop-icon-img svg,
+.desktop-icon.selected .desktop-icon-img img {
+  filter: brightness(0.85) drop-shadow(0 0 1px #000080);
+}
+
+.windows-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ==========================================================================
+   Janelas Windows 98
+   ========================================================================== */
+
+.win-window {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  min-height: 220px;
+  padding: 2px;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.win-window.maximized {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.win-window.minimized {
+  display: none;
+}
+
+.win-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 24px;
+  padding: 2px 4px;
+  background: linear-gradient(90deg, var(--win-inactive), var(--win-inactive-grad));
+  color: #dfdfdf;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: move;
+  flex-shrink: 0;
+}
+
+.win-window.focused .win-titlebar {
+  background: linear-gradient(90deg, var(--win-navy), var(--win-blue-grad));
+  color: #ffffff;
+}
+
+.win-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.win-titlebar-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win-titlebar-icon svg,
+.win-titlebar-icon img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.win-titlebar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-titlebar-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.win-ctrl-btn {
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  min-height: 0;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.win-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--win-bg);
+  overflow: hidden;
+}
+
+.win-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  z-index: 5;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent 50%,
+    var(--win-shadow) 50%,
+    var(--win-shadow) 58%,
+    var(--win-light) 58%,
+    var(--win-light) 66%,
+    var(--win-shadow) 66%,
+    var(--win-shadow) 74%,
+    var(--win-light) 74%,
+    var(--win-light) 82%,
+    var(--win-shadow) 82%,
+    var(--win-shadow) 100%
+  );
+}
+
+.win-window.maximized .win-resize-handle {
+  display: none;
+}
+
+/* ==========================================================================
+   Barra de Menus & Toolbar compartilhadas dos Aplicativos
+   ========================================================================== */
+
+.app-menubar {
+  display: flex;
+  align-items: center;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-shadow);
+  padding: 1px 2px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.app-menu-item {
+  position: relative;
+}
+
+.app-menu-trigger {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px 7px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--win-text);
+  cursor: pointer;
+}
+
+.app-menu-trigger:hover,
+.app-menu-item.open > .app-menu-trigger {
+  background: var(--win-navy);
+  color: #fff;
+}
+
+.app-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 195px;
+  z-index: 200;
+  padding: 2px;
+  display: none;
+}
+
+.app-menu-item.open > .app-dropdown {
+  display: block;
+}
+
+.menu-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 4px 12px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--win-text);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu-action:hover:not(:disabled) {
+  background: var(--win-navy);
+  color: #fff;
+}
+
+.menu-action:disabled {
+  color: var(--win-shadow);
+  cursor: default;
+}
+
+.menu-shortcut {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--win-shadow);
+  border-bottom: 1px solid var(--win-light);
+  margin: 3px 2px;
+}
+
+.app-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px 5px;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-shadow);
+  box-shadow: inset 0 1px 0 var(--win-light);
+  flex-shrink: 0;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  min-height: 24px;
+  background: var(--win-bg);
+  border: 1px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--win-text);
+  cursor: pointer;
+}
+
+.tool-btn svg,
+.tool-btn img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.tool-btn:hover:not(:disabled) {
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-shadow);
+  border-bottom: 1px solid var(--win-shadow);
+}
+
+.tool-btn:active:not(:disabled),
+.tool-btn.active {
+  border-top: 1px solid var(--win-shadow);
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  background: #d4d4d4;
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tool-sep {
+  width: 2px;
+  height: 18px;
+  margin: 0 3px;
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+}
+
+.app-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px;
+  background: var(--win-bg);
+  border-top: 1px solid var(--win-light);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.status-pane {
+  padding: 1px 6px;
+  border-top: 1px solid var(--win-shadow);
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-pane-grow {
+  flex: 1;
+}
+
+/* ==========================================================================
+   Barra de Tarefas & Menu Iniciar
+   ========================================================================== */
+
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--taskbar-h);
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  gap: 4px;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.start-btn {
+  font-weight: bold;
+  padding: 2px 8px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.start-btn-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.start-btn-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.taskbar-sep {
+  width: 2px;
+  height: 20px;
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+  flex-shrink: 0;
+}
+
+.quick-launch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.quick-launch-btn {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.quick-launch-btn:hover {
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-shadow);
+  border-bottom: 1px solid var(--win-shadow);
+}
+
+.quick-launch-btn svg,
+.quick-launch-btn img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.taskbar-windows {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.taskbar-win-btn {
+  max-width: 190px;
+  min-width: 70px;
+  height: 24px;
+  padding: 2px 6px;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskbar-win-btn.active {
+  background: #d8d8d8;
+  font-weight: bold;
+}
+
+.taskbar-win-btn svg,
+.taskbar-win-btn img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.taskbar-win-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.system-tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  background: var(--win-bg);
+  flex-shrink: 0;
+}
+
+.tray-icon-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tray-icon-btn:hover {
+  background: rgba(0, 0, 128, 0.12);
+}
+
+.tray-icon-btn.active {
+  background: rgba(0, 0, 128, 0.22);
+  outline: 1px solid var(--win-navy);
+}
+
+.tray-icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tray-clock {
+  font-size: 11px;
+  padding-left: 4px;
+  font-family: var(--font-ui);
+}
+
+/* Menu Iniciar */
+.start-menu {
+  position: fixed;
+  left: 2px;
+  bottom: var(--taskbar-h);
+  width: 248px;
+  z-index: 6000;
+  display: flex;
+  padding: 2px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.start-sidebar {
+  width: 26px;
+  background: linear-gradient(180deg, #000050 0%, #000080 60%, #1084d0 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.start-sidebar-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.start-sidebar-text span {
+  font-weight: normal;
+  color: #a8d4ff;
+}
+
+.start-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+
+.start-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--win-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.start-item svg,
+.start-item img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.start-item:hover {
+  background: var(--win-navy);
+  color: #ffffff;
+}
+
+.start-section-title {
+  font-size: 10px;
+  color: var(--win-text-muted);
+  padding: 4px 10px 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ==========================================================================
+   Menu de Contexto & Modais
+   ========================================================================== */
+
+.context-menu {
+  position: fixed;
+  z-index: 8000;
+  min-width: 170px;
+  padding: 2px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8500;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  width: 390px;
+  max-width: 95vw;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.modal-box-wide {
+  width: 520px;
+}
+
+.modal-content {
+  padding: 14px;
+  background: var(--win-bg);
+}
+
+.modal-message {
+  margin: 0 0 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Diálogo Abrir/Salvar VFS */
+.vfs-dialog-list {
+  height: 210px;
+  overflow-y: auto;
+  padding: 4px;
+  margin: 8px 0;
+}
+
+.vfs-dialog-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+
+.vfs-dialog-item svg,
+.vfs-dialog-item img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.vfs-dialog-item:hover {
+  background: #e8eef8;
+}
+
+.vfs-dialog-item.selected {
+  background: var(--win-navy);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   APP: Explorador de Arquivos
+   ========================================================================== */
+
+.explorer-addressbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-shadow);
+  flex-shrink: 0;
+}
+
+.explorer-addressbar label {
+  font-size: 11px;
+  color: #333;
+}
+
+.explorer-path-input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.explorer-filter-input {
+  width: 155px;
+}
+
+.explorer-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--win-bg);
+}
+
+.explorer-tree {
+  width: 200px;
+  min-width: 140px;
+  overflow: auto;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tree-item:hover {
+  background: #eef2fa;
+}
+
+.tree-item.active {
+  background: var(--win-navy);
+  color: #ffffff;
+}
+
+.tree-item svg,
+.tree-item img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.explorer-content {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 6px;
+  position: relative;
+}
+
+.explorer-empty {
+  color: var(--win-text-muted);
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Modo Ícones Grandes */
+.explorer-icons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 8px 4px;
+  align-content: start;
+}
+
+.explorer-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  text-align: center;
+  cursor: default;
+}
+
+.explorer-icon-item svg,
+.explorer-icon-item img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.explorer-icon-name {
+  font-size: 11px;
+  line-height: 1.25;
+  word-break: break-word;
+  padding: 1px 3px;
+}
+
+.explorer-icon-item.selected .explorer-icon-name {
+  background: var(--win-navy);
+  color: #ffffff;
+}
+
+/* Modo Detalhes */
+.explorer-details-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.explorer-details-table th {
+  position: sticky;
+  top: -6px;
+  background: var(--win-bg);
+  text-align: left;
+  padding: 3px 8px;
+  font-weight: normal;
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-shadow);
+  border-bottom: 1px solid var(--win-shadow);
+  cursor: pointer;
+}
+
+.explorer-details-table td {
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.explorer-details-table tr.selected td {
+  background: var(--win-navy);
+  color: #ffffff;
+}
+
+.explorer-detail-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.explorer-detail-name svg,
+.explorer-detail-name img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   APP: Microsoft Excel 98
+   ========================================================================== */
+
+.excel-formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  background: var(--win-bg);
+  border-bottom: 1px solid var(--win-shadow);
+  flex-shrink: 0;
+}
+
+.excel-name-box {
+  width: 74px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.excel-fx-btn {
+  padding: 2px 7px;
+  min-height: 22px;
+  font-style: italic;
+  font-family: Georgia, serif;
+  font-weight: bold;
+}
+
+.excel-formula-input {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.excel-color-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.excel-color-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  border: 1px solid #404040;
+  margin-left: 2px;
+}
+
+.excel-palette-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 250;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(5, 18px);
+  gap: 4px;
+}
+
+.excel-palette-cell {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #404040;
+  cursor: pointer;
+}
+
+.excel-palette-cell:hover {
+  outline: 2px solid var(--win-navy);
+}
+
+.excel-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #808080;
+  position: relative;
+}
+
+.excel-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+  table-layout: fixed;
+}
+
+.excel-table th,
+.excel-table td {
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  height: 21px;
+  padding: 0 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.excel-corner-th {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 38px;
+  background: var(--win-bg);
+  border-right: 1px solid var(--win-shadow) !important;
+  border-bottom: 1px solid var(--win-shadow) !important;
+}
+
+.excel-col-th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--win-bg);
+  font-weight: normal;
+  text-align: center;
+  border-top: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-shadow) !important;
+  border-bottom: 1px solid var(--win-shadow) !important;
+  user-select: none;
+}
+
+.excel-col-th.header-active,
+.excel-row-th.header-active {
+  background: #d0d8e8;
+  font-weight: bold;
+}
+
+.excel-col-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5px;
+  height: 100%;
+  cursor: col-resize;
+}
+
+.excel-row-th {
+  position: sticky;
+  left: 0;
+  z-index: 15;
+  width: 38px;
+  background: var(--win-bg);
+  font-weight: normal;
+  text-align: center;
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-shadow) !important;
+  border-bottom: 1px solid var(--win-shadow) !important;
+  user-select: none;
+}
+
+.excel-cell {
+  background: #ffffff;
+  color: #000000;
+  cursor: cell;
+  position: relative;
+}
+
+.excel-cell.in-selection {
+  background-color: #dce8ff !important;
+}
+
+.excel-cell.active-cell {
+  outline: 2px solid #000000;
+  outline-offset: -2px;
+  z-index: 5;
+}
+
+.excel-cell.active-cell::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 5px;
+  height: 5px;
+  background: #000000;
+}
+
+.excel-cell.cell-error {
+  color: #b00000 !important;
+  font-weight: bold;
+}
+
+.excel-cell-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 0 3px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  background: #ffffff;
+  color: #000000;
+  z-index: 10;
+  user-select: text;
+}
+
+.excel-sheetbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px 2px;
+  background: var(--win-bg);
+  border-top: 1px solid var(--win-shadow);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.excel-sheet-tab {
+  padding: 2px 10px;
+  background: #b8b8b8;
+  border-top: 1px solid var(--win-shadow);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.excel-sheet-tab.active {
+  background: #ffffff;
+  font-weight: bold;
+  border-top: 1px solid #ffffff;
+  border-bottom: 2px solid var(--win-navy);
+}
+
+.excel-sheet-add {
+  padding: 1px 7px;
+  min-height: 20px;
+  font-weight: bold;
+}
+
+/* ==========================================================================
+   APP: Bloco de Notas & Visualizador de Imagens
+   ========================================================================== */
+
+.notepad-textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: none;
+  outline: none;
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  background: #ffffff;
+  color: #000000;
+  user-select: text;
+}
+
+.notepad-textarea.nowrap {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.imgviewer-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #3a3a3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.imgviewer-img {
+  box-shadow: 0 0 0 2px #000, 3px 3px 10px rgba(0, 0, 0, 0.6);
+  background: #000;
+  image-rendering: pixelated;
+  transform-origin: center center;
+}
+
+/* ==========================================================================
+   Efeito CRT Opcional
+   ========================================================================== */
+
+.crt-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.14) 50%),
+    radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.25) 100%);
+  background-size: 100% 3px, 100% 100%;
+}
+
+body.crt-enabled .crt-overlay {
+  display: block;
+}

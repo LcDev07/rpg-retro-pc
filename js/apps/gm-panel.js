@@ -9,7 +9,8 @@
 
   const CHANNEL_NAME = 'rpg-retro-pc-telemetry-v1';
   const PEER_PREFIX = 'rpg-retro-pc-gm-';
-  const CITIZENS_STORAGE_KEY = 'rpg_gm_citizens_v1';
+  const CITIZENS_STORAGE_KEY = 'rpg_gm_citizens_v2';
+  const LEGACY_CITIZENS_KEY = 'rpg_gm_citizens_v1';
 
   let peer = null;
   let bc = null;
@@ -92,7 +93,28 @@
         }
       }
     } catch (_) {}
-    gmCitizens = [];
+
+    // Primeira carga em v2: preserva fichas criadas na v1 (se houver) + carrega as 50 de fachada
+    let migrated = [];
+    try {
+      const oldSaved = localStorage.getItem(LEGACY_CITIZENS_KEY);
+      if (oldSaved) {
+        const oldParsed = JSON.parse(oldSaved);
+        if (Array.isArray(oldParsed)) {
+          migrated = oldParsed.map(function (item) {
+            return Object.assign({}, item, { isFacade: false });
+          });
+        }
+      }
+    } catch (_) {}
+
+    const defaults = (window.RetroOS && Array.isArray(window.RetroOS.DEFAULT_CITIZENS))
+      ? JSON.parse(JSON.stringify(window.RetroOS.DEFAULT_CITIZENS))
+      : [];
+
+    const seenIds = new Set(migrated.map(function (x) { return x.id; }));
+    gmCitizens = migrated.concat(defaults.filter(function (d) { return !seenIds.has(d.id); }));
+    saveCitizensLocal();
   }
 
   function saveCitizensLocal() {
@@ -135,6 +157,7 @@
 
     // Elementos da aba Cadastrar Pessoas / NPCs
     const citListEl = document.getElementById('gm-cit-list');
+    const citOriginFilter = document.getElementById('gm-cit-origin-filter');
     const citSearchInput = document.getElementById('gm-cit-search');
     const citNewBtn = document.getElementById('gm-cit-new-btn');
     const citSyncBtn = document.getElementById('gm-cit-sync-btn');
@@ -417,18 +440,25 @@
     }
 
     function renderCitizensList() {
+      const origin = citOriginFilter ? citOriginFilter.value : 'all';
       const q = (citSearchInput.value || '').trim().toLowerCase();
       const filtered = gmCitizens.filter(function (c) {
+        if (origin === 'campaign' && c.isFacade) return false;
+        if (origin === 'facade' && !c.isFacade) return false;
         if (!q) return true;
         return `${c.nome} ${c.cpf} ${c.cemiterio} ${c.statusVida}`.toLowerCase().includes(q);
+      }).sort(function (a, b) {
+        // Na lista da Mestra, fichas da campanha aparecem primeiro
+        if (Boolean(a.isFacade) !== Boolean(b.isFacade)) return a.isFacade ? 1 : -1;
+        return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
       });
 
       citListEl.innerHTML = '';
       if (filtered.length === 0) {
         citListEl.innerHTML = `
           <div class="gm-empty">
-            ${gmCitizens.length === 0
-              ? 'Nenhuma ficha cadastrada.<br/><br/>Preencha o formulário ao lado e clique em <strong>Salvar Ficha e Sincronizar</strong>.'
+            ${origin === 'campaign'
+              ? 'Nenhuma ficha da campanha cadastrada ainda.<br/><br/>Preencha o formulário ao lado e clique em <strong>Salvar Ficha e Sincronizar</strong>.'
               : 'Nenhuma ficha corresponde ao filtro.'}
           </div>
         `;
@@ -439,10 +469,16 @@
         const card = document.createElement('div');
         card.className = 'gm-player-card' + (editingCitizenId === c.id ? ' selected' : '');
         const tagClass = c.statusVida === 'Falecido' ? 'gm-tag-lock' : (c.statusVida === 'Vivo' ? 'gm-tag-open' : '');
+        const originBadge = c.isFacade
+          ? ''
+          : '<span class="gm-tag" style="background:#ede9fe;color:#5b21b6;border-color:#a78bfa;">CAMPANHA</span>';
         card.innerHTML = `
           <div class="gm-player-top">
             <span class="gm-player-name" style="font-weight:bold;">${esc(c.nome)}</span>
-            <span class="gm-tag ${tagClass}">${esc((c.statusVida || 'Vivo').toUpperCase())}</span>
+            <div class="gm-player-badges">
+              ${originBadge}
+              <span class="gm-tag ${tagClass}">${esc((c.statusVida || 'Vivo').toUpperCase())}</span>
+            </div>
           </div>
           <div class="gm-player-detail">
             <div>CPF: ${esc(c.cpf || '—')}</div>
@@ -460,6 +496,7 @@
       citCpfInput.value = formatCpf(citCpfInput.value);
     });
 
+    if (citOriginFilter) citOriginFilter.addEventListener('change', renderCitizensList);
     citSearchInput.addEventListener('input', renderCitizensList);
     citNewBtn.addEventListener('click', function () {
       clearCitizenForm();
@@ -474,6 +511,7 @@
 
       const record = {
         id: editingCitizenId || ('cit-' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3)),
+        isFacade: false,
         updatedAt: Date.now()
       };
       FORM_FIELDS.forEach(function (f) {

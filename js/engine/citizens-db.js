@@ -6,9 +6,21 @@
 (function (global) {
   'use strict';
 
-  const SESSION_KEY = 'rpg_synced_citizens_v1';
-  const LOCAL_GM_KEY = 'rpg_gm_citizens_v1';
-  const DEFAULT_CITIZENS = [];
+  const SESSION_KEY = 'rpg_synced_citizens_v2';
+  const LOCAL_GM_KEY = 'rpg_gm_citizens_v2';
+
+  function getDefaultCitizens() {
+    if (global.RetroOS && Array.isArray(global.RetroOS.DEFAULT_CITIZENS)) {
+      return global.RetroOS.DEFAULT_CITIZENS;
+    }
+    if (typeof require === 'function') {
+      try {
+        const mod = require('../data/default-citizens.js');
+        if (Array.isArray(mod)) return mod;
+      } catch (_) {}
+    }
+    return [];
+  }
 
   const listeners = new Set();
   let citizens = [];
@@ -36,6 +48,7 @@
     const validStatus = ['Vivo', 'Falecido', 'Desaparecido'].includes(statusRaw) ? statusRaw : 'Vivo';
     return {
       id: String(item.id || ('cit-' + Math.random().toString(36).slice(2, 9))),
+      isFacade: Boolean(item.isFacade),
       nome: String(item.nome || '').trim(),
       cpf: item.cpf ? formatCpf(item.cpf) : '',
       rg: String(item.rg || '').trim(),
@@ -88,7 +101,7 @@
       }
     } catch (_) {}
 
-    citizens = deepClone(DEFAULT_CITIZENS);
+    citizens = deepClone(getDefaultCitizens()).map(normalizeRecord).filter(Boolean);
   }
 
   function emitChange() {
@@ -155,6 +168,8 @@
       }
 
       return false;
+    }).sort(function (a, b) {
+      return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
     }).map(deepClone);
   }
 
@@ -209,7 +224,7 @@
   }
 
   const CitizensDB = {
-    DEFAULT_CITIZENS: DEFAULT_CITIZENS,
+    get DEFAULT_CITIZENS() { return getDefaultCitizens(); },
     getAll: getAll,
     getById: getById,
     setAllFromSync: setAllFromSync,

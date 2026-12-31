@@ -105,6 +105,11 @@
           <button id="gm-cit-new-btn" class="win-btn gm-mini-btn win-btn-primary" type="button">+ Nova</button>
         </div>
         <div class="gm-cit-sidebar-tools">
+          <select id="gm-cit-origin-filter" class="win-input" style="width:100%;margin-bottom:4px;" aria-label="Filtrar origem das fichas">
+            <option value="all">Todas as fichas</option>
+            <option value="campaign">Só fichas da Campanha (Mestra)</option>
+            <option value="facade">Só fichas de Fachada</option>
+          </select>
           <input id="gm-cit-search" class="win-input" type="text" placeholder="Filtrar NPCs..." style="width:100%;" />
         </div>
         <div id="gm-cit-list" class="gm-players-list"></div>
@@ -251,6 +256,7 @@
   <!-- PeerJS para conexão em tempo real entre computadores diferentes via GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="js/icons.js" defer></script>
+  <script src="js/data/default-citizens.js" defer></script>
   <script src="js/apps/gm-panel.js" defer></script>
 </body>
 </html>

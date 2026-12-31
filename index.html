@@ -30,6 +30,9 @@
     <div class="taskbar-sep"></div>
     <div id="taskbar-windows" class="taskbar-windows"></div>
     <div id="system-tray" class="system-tray win-sunken">
+      <button id="tray-gm-btn" class="tray-icon-btn" type="button" title="Conexão com o Painel do Mestre">
+        <span id="tray-gm-dot" class="tray-gm-dot"></span>
+      </button>
       <button id="tray-sound-btn" class="tray-icon-btn" type="button" title="Som do sistema"></button>
       <button id="tray-crt-btn" class="tray-icon-btn" type="button" title="Alternar efeito monitor CRT"></button>
       <button id="tray-reset-btn" class="tray-icon-btn" type="button" title="Restaurar arquivos padrão do RPG"></button>
@@ -46,12 +49,15 @@
   <!-- Efeito CRT Opcional -->
   <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
 
+  <!-- PeerJS opcional para enviar eventos ao Painel do Mestre entre PCs diferentes -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <!-- Scripts em ordem exata de dependência (sem type="module" para funcionar em file://) -->
   <script src="js/icons.js"></script>
   <script src="js/data/filesystem.js"></script>
   <script src="js/engine/vfs.js"></script>
   <script src="js/engine/excel-engine.js"></script>
   <script src="js/engine/sound.js"></script>
+  <script src="js/engine/telemetry.js"></script>
   <script src="js/apps/window-manager.js"></script>
   <script src="js/apps/lockscreen.js"></script>
   <script src="js/apps/notepad-app.js"></script>

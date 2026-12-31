@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Mestre — RPG OS 98</title>
+  <link rel="stylesheet" href="css/win98.css" />
+  <link rel="stylesheet" href="css/mestre.css" />
+</head>
+<body class="gm-body">
+  <div class="gm-shell win-raised">
+    <header class="gm-titlebar">
+      <div class="gm-titlebar-left">
+        <span id="gm-brand-icon" class="gm-brand-icon"></span>
+        <span>Painel do Mestre — Monitoramento em Tempo Real (RPG OS 98)</span>
+      </div>
+      <div class="gm-titlebar-right">
+        <span id="gm-conn-badge" class="gm-conn-badge gm-badge-offline">Desconectado</span>
+      </div>
+    </header>
+
+    <section class="gm-controls">
+      <div class="gm-ctrl-group">
+        <label for="gm-room-input">Código da Sala:</label>
+        <input id="gm-room-input" class="win-input gm-room-input" type="text" maxlength="20" placeholder="Ex: MESA01" />
+        <button id="gm-start-btn" class="win-btn win-btn-primary" type="button">Abrir Sala</button>
+        <button id="gm-newcode-btn" class="win-btn" type="button" title="Gerar novo código aleatório">Gerar</button>
+      </div>
+
+      <div class="gm-ctrl-group gm-link-group">
+        <label for="gm-share-url">Link para Jogadores:</label>
+        <input id="gm-share-url" class="win-input gm-share-input" type="text" readonly />
+        <button id="gm-copy-btn" class="win-btn" type="button">Copiar Link</button>
+        <button id="gm-open-pc-btn" class="win-btn" type="button" title="Abrir uma aba do PC como teste">Testar PC</button>
+      </div>
+    </section>
+
+    <section class="gm-stats-bar">
+      <div class="status-pane gm-stat">Online: <strong id="gm-stat-online">0</strong></div>
+      <div class="status-pane gm-stat">Total Jogadores: <strong id="gm-stat-total-players">0</strong></div>
+      <div class="status-pane gm-stat">Ações Registradas: <strong id="gm-stat-events">0</strong></div>
+      <div class="status-pane gm-stat">Edições Excel: <strong id="gm-stat-excel">0</strong></div>
+      <div class="status-pane status-pane-grow gm-stat-hint">
+        Mantenha esta aba aberta durante a sessão para receber eventos P2P (WebRTC) em tempo real e via abas locais.
+      </div>
+    </section>
+
+    <main class="gm-main">
+      <!-- Lista de Jogadores -->
+      <aside class="gm-sidebar win-sunken">
+        <div class="gm-pane-header">
+          <span>Jogadores na Sessão</span>
+          <button id="gm-show-all-btn" class="win-btn gm-mini-btn active" type="button">Ver Todos</button>
+        </div>
+        <div id="gm-players-list" class="gm-players-list">
+          <div class="gm-empty">
+            Nenhum jogador conectado ainda.<br /><br />
+            Copie o <strong>Link para Jogadores</strong> acima e envie para a mesa (ou clique em <strong>Testar PC</strong> para testar em outra aba).
+          </div>
+        </div>
+      </aside>
+
+      <!-- Feed de Atividades -->
+      <section class="gm-feed-panel win-sunken">
+        <div class="gm-pane-header gm-feed-header">
+          <div class="gm-feed-title-wrap">
+            <span id="gm-feed-title">Feed de Atividades — Todos</span>
+          </div>
+          <div class="gm-feed-tools">
+            <select id="gm-category-filter" class="win-input gm-select" aria-label="Filtrar categoria">
+              <option value="all">Todas categorias</option>
+              <option value="system">Sistema / Bloqueio</option>
+              <option value="nav">Pastas / Navegação</option>
+              <option value="files">Arquivos / Textos / Imagens</option>
+              <option value="excel">Excel / Fórmulas</option>
+              <option value="trash">Lixeira / Alterações</option>
+            </select>
+            <input id="gm-search-input" class="win-input gm-search-input" type="text" placeholder="Buscar ação ou arquivo..." />
+            <button id="gm-export-btn" class="win-btn gm-mini-btn" type="button">Exportar .txt</button>
+            <button id="gm-clear-btn" class="win-btn gm-mini-btn" type="button">Limpar</button>
+          </div>
+        </div>
+
+        <div id="gm-events-list" class="gm-events-list">
+          <div class="gm-empty">Aguardando atividades dos jogadores...</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-statusbar gm-footer">
+      <span id="gm-status-text" class="status-pane status-pane-grow">Iniciando painel...</span>
+      <span class="status-pane">Canal Local: Ativo</span>
+      <span id="gm-p2p-status" class="status-pane">P2P: Aguardando</span>
+    </footer>
+  </div>
+
+  <!-- Camada de modal Win98 para ações do Mestre (ex: enviar aviso) -->
+  <div id="modal-layer" class="modal-layer hidden"></div>
+
+  <!-- PeerJS para conexão em tempo real entre computadores diferentes via GitHub Pages -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/apps/gm-panel.js" defer></script>
+</body>
+</html>

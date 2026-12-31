@@ -63,6 +63,13 @@
     });
 
     applyZoom();
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('open_image', `Visualizou imagem: ${filePath}`, {
+        category: 'files',
+        activeWindow: `${node.name} - Visualizador`,
+        currentLocation: filePath
+      });
+    }
     return win;
   }
 

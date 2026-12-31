@@ -293,6 +293,13 @@
       numCols = DEFAULT_COLS;
       numRows = DEFAULT_ROWS;
       recalculateAndRender();
+      if (global.RetroOS.Telemetry) {
+        global.RetroOS.Telemetry.send('open_excel', `Abriu planilha: ${currentPath}`, {
+          category: 'excel',
+          activeWindow: getTitle(),
+          currentLocation: currentPath
+        });
+      }
     }
 
     function setCellRawValue(row, col, rawVal, recordUndo) {
@@ -311,6 +318,14 @@
         sheet.cells[id].v = String(rawVal);
       }
       isDirty = true;
+      if (global.RetroOS.Telemetry) {
+        const label = currentPath ? VFS.getBaseName(currentPath) : 'Pasta1.xls';
+        const valText = rawVal === '' || rawVal === null || rawVal === undefined ? '(limpou célula)' : `"${String(rawVal).slice(0, 60)}"`;
+        global.RetroOS.Telemetry.send('excel_edit', `Editou ${sheet.name}!${id} em ${label} → ${valText}`, {
+          category: 'excel',
+          currentLocation: currentPath || 'Nova planilha'
+        });
+      }
     }
 
     function applyStyleToSelection(mutator) {
@@ -629,6 +644,13 @@
           selAnchor = { row: 1, col: 0 };
           selEnd = { row: 1, col: 0 };
           recalculateAndRender();
+          if (global.RetroOS.Telemetry) {
+            const label = currentPath ? VFS.getBaseName(currentPath) : 'Pasta1.xls';
+            global.RetroOS.Telemetry.send('excel_sheet', `Mudou para a aba "${sh.name}" em ${label}`, {
+              category: 'excel',
+              currentLocation: `${currentPath || label} [${sh.name}]`
+            });
+          }
         });
         tab.addEventListener('dblclick', async function () {
           const newName = await WM.prompt('Renomear Planilha', 'Novo nome da aba:', sh.name);
@@ -677,6 +699,12 @@
       }
       isDirty = false;
       recalculateAndRender();
+      if (global.RetroOS.Telemetry) {
+        global.RetroOS.Telemetry.send('save_excel', `Salvou planilha: ${currentPath}`, {
+          category: 'excel',
+          currentLocation: currentPath
+        });
+      }
     }
 
     async function runCmd(cmd) {
@@ -948,6 +976,13 @@
 
     recalculateAndRender();
     win.el.focus();
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('open_excel', currentPath ? `Abriu planilha: ${currentPath}` : 'Abriu nova planilha em branco no Excel.', {
+        category: 'excel',
+        activeWindow: getTitle(),
+        currentLocation: currentPath || 'Excel (nova planilha)'
+      });
+    }
     return win;
   }
 

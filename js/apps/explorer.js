@@ -142,6 +142,13 @@
         historyIdx = history.length - 1;
       }
       renderAll();
+      if (global.RetroOS.Telemetry) {
+        global.RetroOS.Telemetry.send('open_folder', `Abriu pasta: ${norm}`, {
+          category: 'nav',
+          activeWindow: `Explorador - ${norm}`,
+          currentLocation: norm
+        });
+      }
     }
 
     function updateToolbarState() {
@@ -512,6 +519,13 @@
     win.onClose = unsub;
 
     renderAll();
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('open_folder', `Abriu pasta: ${currentPath}`, {
+        category: 'nav',
+        activeWindow: `Explorador - ${currentPath}`,
+        currentLocation: currentPath
+      });
+    }
     return win;
   }
 

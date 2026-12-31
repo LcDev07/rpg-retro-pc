@@ -39,6 +39,7 @@
     const cfg = global.RetroOS.OS_CONFIG;
 
     VFS.init();
+    if (global.RetroOS.Telemetry) global.RetroOS.Telemetry.init();
     global.RetroOS.LockScreen.init();
 
     const desktopEl = document.getElementById('desktop');
@@ -50,7 +51,33 @@
     const soundBtn = document.getElementById('tray-sound-btn');
     const crtBtn = document.getElementById('tray-crt-btn');
     const resetBtn = document.getElementById('tray-reset-btn');
+    const gmBtn = document.getElementById('tray-gm-btn');
+    const gmDot = document.getElementById('tray-gm-dot');
     const clockEl = document.getElementById('tray-clock');
+
+    function updateGmTray() {
+      if (!global.RetroOS.Telemetry || !gmBtn || !gmDot) return;
+      const st = global.RetroOS.Telemetry.getStatus();
+      gmDot.className = 'tray-gm-dot ' + (st.p2pStatus || 'idle');
+      if (st.roomCode) {
+        const label = st.p2pStatus === 'connected' ? 'Conectado ao Mestre' : (st.p2pStatus === 'connecting' ? 'Conectando ao Mestre...' : 'Aguardando Mestre');
+        gmBtn.title = `${label} | Sala: ${st.roomCode} | Jogador: ${st.playerName} (clique para alterar)`;
+      } else {
+        gmBtn.title = `Modo local | Jogador: ${st.playerName} (clique para entrar em uma sala do Mestre)`;
+      }
+    }
+    if (gmBtn && global.RetroOS.Telemetry) {
+      gmBtn.addEventListener('click', async function () {
+        const st = global.RetroOS.Telemetry.getStatus();
+        const name = await WM.prompt('Identificação', 'Seu nome (visível no Painel do Mestre):', st.playerName || 'Jogador');
+        if (name !== null) global.RetroOS.Telemetry.setPlayerName(name);
+        const room = await WM.prompt('Sala do Mestre', 'Código da sala (deixe em branco para modo local):', st.roomCode || '');
+        if (room !== null) global.RetroOS.Telemetry.setRoomCode(room);
+        updateGmTray();
+      });
+      global.RetroOS.Telemetry.onStatus(updateGmTray);
+      updateGmTray();
+    }
 
     startBtnIcon.innerHTML = Icons.winFlag;
 

@@ -24,6 +24,10 @@
     const cfg = global.RetroOS.OS_CONFIG;
     const Icons = global.RetroOS.Icons;
     const esc = global.RetroOS.Utils.escapeHtml;
+    const tel = global.RetroOS.Telemetry;
+    const telStatus = tel ? tel.getStatus() : { playerName: '', roomCode: '' };
+    const savedPlayerName = telStatus.playerName && telStatus.playerName !== 'Jogador' ? telStatus.playerName : '';
+    const hasRoom = Boolean(telStatus.roomCode);
 
     container.innerHTML = `
       <div class="lock-dialog win-raised">
@@ -64,6 +68,19 @@
           </div>
 
           <div class="lock-form-row">
+            <label for="lock-player-input">Seu nome:</label>
+            <input
+              id="lock-player-input"
+              class="win-input"
+              type="text"
+              value="${esc(savedPlayerName)}"
+              placeholder="Ex: Lucas, Ana (opcional)"
+              autocomplete="off"
+              maxlength="32"
+            />
+          </div>
+
+          <div class="lock-form-row">
             <label for="lock-pass-input">Senha:</label>
             <input
               id="lock-pass-input"
@@ -73,6 +90,11 @@
               autocomplete="off"
             />
           </div>
+
+          ${hasRoom
+            ? `<div class="lock-status-note">Sala conectada: <strong>${esc(telStatus.roomCode)}</strong> — ações sincronizadas com o Mestre.</div>`
+            : ''
+          }
 
           ${cfg.requirePassword
             ? `<div class="lock-status-note">Dica: ${esc(cfg.passwordHint || 'Solicite ao Mestre.')}</div>`
@@ -92,17 +114,22 @@
     `;
 
     const form = container.querySelector('#lock-form');
+    const playerInput = container.querySelector('#lock-player-input');
     const passInput = container.querySelector('#lock-pass-input');
     const errBox = container.querySelector('#lock-error-box');
     const enterBtn = container.querySelector('#lock-enter-btn');
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (tel && playerInput) {
+        tel.setPlayerName(playerInput.value.trim() || 'Jogador');
+      }
       if (cfg.requirePassword) {
         if (passInput.value.trim() !== String(cfg.password)) {
           errBox.textContent = 'Senha incorreta. Tente novamente.';
           errBox.classList.remove('hidden');
           if (global.RetroOS.Sound) global.RetroOS.Sound.playError();
+          if (tel) tel.send('auth_fail', 'Tentou entrar com senha incorreta.', { category: 'system', locked: true });
           passInput.select();
           return;
         }
@@ -131,12 +158,28 @@
     const container = document.getElementById('lock-screen');
     if (container) container.classList.add('hidden');
     if (global.RetroOS.Sound) global.RetroOS.Sound.playStartup();
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('unlock', 'Desbloqueou o computador e entrou na Área de Trabalho.', {
+        category: 'system',
+        locked: false,
+        activeWindow: 'Área de Trabalho',
+        currentLocation: 'C:\\Area_de_Trabalho'
+      });
+    }
   }
 
   function lock() {
     const container = document.getElementById('lock-screen');
     if (!container) return;
     container.classList.remove('hidden');
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('lock', 'Bloqueou o computador (tela de logon).', {
+        category: 'system',
+        locked: true,
+        activeWindow: 'Tela de Bloqueio',
+        currentLocation: 'Tela de Bloqueio'
+      });
+    }
     render();
   }
 

@@ -1514,3 +1514,26 @@ html, body {
 body.crt-enabled .crt-overlay {
   display: block;
 }
+
+/* Indicador discreto de conexão com o Painel do Mestre na bandeja */
+.tray-gm-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9ca3af;
+  border: 1px solid #404040;
+  display: inline-block;
+}
+
+.tray-gm-dot.connected {
+  background: #16a34a;
+  box-shadow: 0 0 3px #16a34a;
+}
+
+.tray-gm-dot.connecting {
+  background: #f59e0b;
+}
+
+.tray-gm-dot.error {
+  background: #dc2626;
+}

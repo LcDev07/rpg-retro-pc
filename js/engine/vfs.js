@@ -164,6 +164,9 @@
       children: {}
     };
     persist();
+    if (global.RetroOS && global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('create_folder', `Criou pasta: ${joinPath(dirPath, clean)}`, { category: 'nav' });
+    }
     return { ok: true, path: joinPath(dirPath, clean) };
   }
 
@@ -186,6 +189,9 @@
       content: content !== undefined ? deepClone(content) : ''
     };
     persist();
+    if (global.RetroOS && global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('create_file', `Criou arquivo: ${joinPath(dirPath, clean)}`, { category: 'files' });
+    }
     return { ok: true, path: joinPath(dirPath, clean) };
   }
 
@@ -223,6 +229,9 @@
     delete parent.children[oldName];
     parent.children[clean] = item;
     persist();
+    if (global.RetroOS && global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('rename', `Renomeou "${oldName}" para "${clean}" em ${parentPath}`, { category: 'files' });
+    }
     return { ok: true, path: joinPath(parentPath, clean) };
   }
 
@@ -259,7 +268,15 @@
       }
     }
 
+    const wasInTrash = parentPath.toLowerCase() === 'c:\\lixeira';
     persist();
+    if (global.RetroOS && global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send(
+        'delete',
+        wasInTrash ? `Excluiu permanentemente da Lixeira: ${name}` : `Moveu para Lixeira: ${norm}`,
+        { category: 'trash' }
+      );
+    }
     return { ok: true };
   }
 
@@ -284,6 +301,9 @@
     item.name = finalName;
     targetDir.children[finalName] = item;
     persist();
+    if (global.RetroOS && global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('restore', `Restaurou da Lixeira: ${trashItemName} → ${targetDirPath}`, { category: 'trash' });
+    }
     return { ok: true, restoredPath: joinPath(targetDirPath, finalName) };
   }
 
@@ -371,6 +391,9 @@
       }
     } catch (_) {}
     emitChange();
+    if (global.RetroOS && global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('reset', 'Restaurou todos os arquivos padrão do RPG.', { category: 'system' });
+    }
   }
 
   function onChange(cb) {

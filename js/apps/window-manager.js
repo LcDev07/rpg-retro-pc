@@ -71,6 +71,9 @@
     win.el.classList.add('focused');
     focusedId = id;
     renderTaskbar();
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.setState({ activeWindow: win.title });
+    }
     if (typeof win.onFocus === 'function') win.onFocus();
   }
 
@@ -119,6 +122,12 @@
       if (allow === false) return;
     }
     if (typeof win.onClose === 'function') win.onClose();
+    if (global.RetroOS.Telemetry) {
+      global.RetroOS.Telemetry.send('win_close', `Fechou janela: ${win.title}`, {
+        category: 'nav',
+        activeWindow: 'Área de Trabalho'
+      });
+    }
     win.el.remove();
     windows.delete(id);
     if (focusedId === id) {

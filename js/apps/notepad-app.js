@@ -112,6 +112,12 @@
       }
       isDirty = false;
       updateStatus();
+      if (global.RetroOS.Telemetry) {
+        global.RetroOS.Telemetry.send('save_file', `Salvou texto: ${currentPath}`, {
+          category: 'files',
+          currentLocation: currentPath
+        });
+      }
     }
 
     function closeMenus() {
@@ -191,6 +197,13 @@
 
     updateStatus();
     textarea.focus();
+    if (global.RetroOS.Telemetry && currentPath) {
+      global.RetroOS.Telemetry.send('open_file', `Abriu documento: ${currentPath}`, {
+        category: 'files',
+        activeWindow: getTitle(),
+        currentLocation: currentPath
+      });
+    }
     return win;
   }
 
